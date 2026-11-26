@@ -265,11 +265,11 @@ truthy("颜色全在允许的 6 色内", demo.every(function(it) {
 }))
 
 // 演示数据必须「先落盘再回调」，否则每次冷启动都会重种一遍
-truthy("已写进存储", typeof STORE[countdown.V2_KEY] === "string")
-eq("落盘条目数", JSON.parse(STORE[countdown.V2_KEY]).items.length, 3)
+truthy("已写进存储", typeof STORE[countdown.V3_KEY] === "string")
+eq("落盘条目数", JSON.parse(STORE[countdown.V3_KEY]).items.length, 3)
 var second = null
 countdown.load(function(res) { second = res })
-eq("二次 load 不再重种（source=v2）", second.source, "v2")
+eq("二次 load 不再重种（source=v3）", second.source, "v3")
 eq("二次 load 仍是 3 条", second.items.length, 3)
 
 /* ── 9. 清空后不许复种 ─────────────────────────── */
@@ -283,7 +283,7 @@ countdown.save([])
 var cleared = null
 countdown.load(function(res) { cleared = res })
 eq("清空后 load 返回 0 条", cleared.items.length, 0)
-eq("清空后 source 为 v2（不触发 demo 分支）", cleared.source, "v2")
+eq("清空后 source 为 v3（不触发 demo 分支）", cleared.source, "v3")
 
 /* ── 结果 ───────────────────────────────────────── */
 

@@ -508,6 +508,7 @@ function upsert(items, item) {
 
 module.exports = {
   isActive: isActive,
+  V3_KEY: KEY,
   V2_KEY: V2_KEY,
   OLD_KEY: OLD_KEY,
   COLORS: COLORS,
