@@ -63,8 +63,8 @@
       "layoutList": "List"
     },
     "edit": {
-      "titleAdd": "Add Timer",
-      "titleEdit": "Edit Timer",
+      "titleAdd": "Add",
+      "titleEdit": "Edit",
       "name": "Name",
       "namePh": "Enter name",
       "namePhMax": "Name (≤{n})",

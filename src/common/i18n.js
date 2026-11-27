@@ -73,8 +73,8 @@ const DICT = {
       layoutList: '列表'
     },
     edit: {
-      titleAdd: '添加倒数日',
-      titleEdit: '编辑倒数日',
+      titleAdd: '添加',
+      titleEdit: '编辑',
       name: '名称',
       namePh: '输入名称',
       namePhMax: '输入名称（≤{n}字）',
@@ -170,8 +170,8 @@ const DICT = {
       layoutList: 'List'
     },
     edit: {
-      titleAdd: 'Add Timer',
-      titleEdit: 'Edit Timer',
+      titleAdd: 'Add',
+      titleEdit: 'Edit',
       name: 'Name',
       namePh: 'Enter name',
       namePhMax: 'Name (≤{n})',
