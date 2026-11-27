@@ -163,6 +163,31 @@ ok('forPref 返回的字典带 input 段（页面 data 初始化不会拿到 und
   })
 })
 
+console.log('\n4e. 诊断页收尾：值文案与探针结论三语齐备')
+// 回归护栏：diag 页曾有 5 处动态中文硬编码（读失败 / 读取失败 / 万 / 失败+code / 无记录），
+// probe.verdict 也直接吐中文。现全部改为词条 + 稳定 key，这里钉住页面实际引用的 key。
+ok('诊断值 5 词条三语齐备', function () {
+  const keys = ['readFail', 'osFail', 'dictUnit', 'fail', 'noRecord']
+  ;['zh','en','ja'].forEach(function (lang) {
+    const d = I18N.DICT[lang].diag
+    assert.ok(d, lang + '.diag 段缺失')
+    keys.forEach(function (k) {
+      assert.ok(d[k] && String(d[k]).length > 0, lang + '.diag.' + k + ' 缺失或为空')
+    })
+  })
+})
+ok('verdict 5 key 三语齐备，英文单位改为 k', function () {
+  const keys = ['ok', 'loadFail', 'open', 'enterFail', 'na']
+  ;['zh','en','ja'].forEach(function (lang) {
+    const v = I18N.DICT[lang].diag.verdict
+    assert.ok(v, lang + '.diag.verdict 段缺失')
+    keys.forEach(function (k) {
+      assert.ok(v[k] && String(v[k]).length > 0, lang + '.diag.verdict.' + k + ' 缺失或为空')
+    })
+  })
+  assert.strictEqual(I18N.DICT.en.diag.dictUnit, 'k', '英文词库数用 k，换算口径须为 1000')
+})
+
 console.log('\n5. imeLangOf：界面语言 → 键盘语言（cn/en/jp）')
 ok('zh/en/ja 三语映射', function () {
   assert.strictEqual(I18N.imeLangOf('zh-CN'), 'cn')

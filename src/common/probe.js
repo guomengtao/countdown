@@ -91,31 +91,38 @@ function summary() {
   return out
 }
 
-/** stage 翻成人话 */
+/** stage → 词条 key（2026-11-27 多语言收尾：probe 层不再持有界面文案） */
 /**
  * 判读（2026-11-01 修）：原先把 shown 直接读成"按键即崩"，但诊断页本身就没有键盘，
  * 被误判成崩溃页，会让用户以为到处都崩。现在按"是否真的尝试加载键盘"分开说。
  *
- * 另一条：文案必须短。诊断页一行只有 168px 内容宽，ev-six 下 28px 字号只容 6 个字，
- * 带上分隔符 · 就直接溢出，所以这里全部压到 3 个字以内。
+ * 2026-11-27：文案搬进 src/i18n/*.json 的 message.diag.verdict，本模块只返回稳定 key，
+ * 宿主页按当前语言查表。ev-six 要求译文短，key 本身不含任何文案。
  */
-function verdict(stage) {
-  if (stage === 'done') return '可用'
-  if (stage === 'acted') return '可用'
-  if (stage === 'armed') return '加载崩'
-  if (stage === 'shown') return '能开'
-  if (stage === 'enter') return '进页崩'
-  return '未测'
+const VERDICT_KEYS = {
+  done: 'ok',
+  acted: 'ok',
+  armed: 'loadFail',
+  shown: 'open',
+  enter: 'enterFail'
+}
+function verdictKey(stage) {
+  return VERDICT_KEYS[stage] || 'na'
+}
+// t 为 t.diag.verdict；不传时返回 key（老调用方不会渲染中文）
+function verdict(stage, t) {
+  const key = verdictKey(stage)
+  return t ? (t[key] || key) : key
 }
 
-/** 一屏文本，给用户截图 */
-function report() {
+/** 一屏文本，给用户截图（t 为 t.diag，含 verdict 与 noRecord） */
+function report(t) {
   const list = summary()
   const lines = []
   for (let i = 0; i < list.length; i++) {
-    lines.push(list[i].page + '  ' + verdict(list[i].stage))
+    lines.push(list[i].page + '  ' + verdict(list[i].stage, t && t.verdict))
   }
-  if (!lines.length) lines.push('（暂无记录）')
+  if (!lines.length) lines.push(t && t.noRecord ? t.noRecord : 'none')
   return lines
 }
 

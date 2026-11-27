@@ -48,7 +48,19 @@
       "result": "Result",
       "refresh": "Refresh",
       "clear": "Clear",
-      "unknown": "Unknown"
+      "unknown": "Unknown",
+      "readFail": "Read fail",
+      "osFail": "Read fail",
+      "dictUnit": "k",
+      "fail": "Err",
+      "noRecord": "None",
+      "verdict": {
+        "ok": "OK",
+        "loadFail": "Load",
+        "open": "Open",
+        "enterFail": "Enter",
+        "na": "NA"
+      }
     },
     "home": {
       "title": "Timer",

@@ -146,6 +146,8 @@ export default {
     dict: '-',
     // 自建词表：模板只取 t.diag.xxx 字面量属性
     t: I18N.getT('zh'),
+    // 当前主语言段：字数单位（万 / k）的换算口径跟着它走
+    lang: 'zh',
     loc: '-',
     rows: []
   },
@@ -161,17 +163,9 @@ export default {
         if (info.versionCode !== undefined) this.verCode = info.versionCode
       }
     } catch (e) {}
-    // 语言：与其它页共用 cd_locale。诊断页只翻标签，值保持原始数据（版本/型号/字节数）
-    storage.get({
-      key: 'cd_locale',
-      success: function (v) {
-        self.t = I18N.forPref(v || 'auto')
-        self.dict = self.t.diag.unknown
-      },
-      fail: function () {
-        self.t = I18N.forPref('auto')
-      }
-    })
+    // 诊断页是数据驱动页：读失败、字数单位、探针结论都是界面文案，
+    // 光换 t 不会让已算好的值变，必须在语言确定后重建所有派生值。
+    this.loadLocale()
   },
 
   onReady() {
@@ -179,6 +173,31 @@ export default {
   },
 
   onShow() {
+    // 从设置页切语言返回后重算：否则值列仍是上一语言的文案
+    this.loadLocale()
+  },
+
+  loadLocale() {
+    const self = this
+    storage.get({
+      key: 'cd_locale',
+      success: function (v) {
+        self.applyLang(v || 'auto')
+        self.refreshAll()
+      },
+      fail: function () {
+        self.applyLang('auto')
+        self.refreshAll()
+      }
+    })
+  },
+
+  applyLang(pref) {
+    this.t = I18N.forPref(pref)
+    this.lang = I18N.resolveLang(pref)
+  },
+
+  refreshAll() {
     this.readDevice()
     this.readDict()
     this.readLocale()
@@ -198,7 +217,7 @@ export default {
       }
       this.loc = '-'
     } catch (e) {
-      this.loc = '读失败'
+      this.loc = this.t.diag.readFail
     }
   },
 
@@ -212,7 +231,7 @@ export default {
         self.osVer = ret.osVersion || ret.version || ret.platformVersion || '-'
       },
       fail: function (e) {
-        self.osVer = '读取失败'
+        self.osVer = self.t.diag.osFail
       }
     })
   },
@@ -224,11 +243,14 @@ export default {
       success: function (r) {
         const n = r && r.text ? r.text.length : 0
         // 不写脚印：读到文件 ≠ 键盘能用，混进脚印会生产一条假的"可用"
-        // 字数压成「2.9万」，原样 28658 加 OK 在 168px 里必溢出
-        self.dict = (n / 10000).toFixed(1) + '万'
+        // 单位随语言走：中文/日文「2.9万」，英文「29k」。换算口径由单位决定，
+        // 不在模板拼字符串——这是 ev-six 数据驱动页的标准做法。
+        const unit = self.t.diag.dictUnit
+        const scale = unit === 'k' ? 1000 : 10000
+        self.dict = (n / scale).toFixed(unit === 'k' ? 0 : 1) + unit
       },
       fail: function (e, code) {
-        self.dict = '失败' + code
+        self.dict = self.t.diag.fail + code
       }
     })
   },
@@ -237,6 +259,7 @@ export default {
     // 只列实验页结论。index / diag 是宿主页，一并列出会稀释真正要看的那几行
     const list = probe.summary()
     const out = []
+    const verdicts = this.t.diag.verdict
     for (let i = 0; i < list.length; i++) {
       const p = list[i].page
       if (p === 'index' || p === 'diag') continue
@@ -245,17 +268,15 @@ export default {
       if (stage === 'armed' || stage === 'enter') c = '#ff453a'
       else if (stage === 'done' || stage === 'acted') c = '#30d158'
       else c = '#8e8e93'
-      out.push({ k: p.replace('exp-', ''), v: probe.verdict(stage), c: c })
+      // probe 只返回稳定 key，文案按当前语言查表（不在模板拼 key）
+      out.push({ k: p.replace('exp-', ''), v: probe.verdict(stage, verdicts), c: c })
     }
-    if (!out.length) out.push({ k: '-', v: '无记录', c: '#5a5a5e' })
+    if (!out.length) out.push({ k: '-', v: this.t.diag.noRecord, c: '#5a5a5e' })
     this.rows = out
   },
 
   refresh() {
-    this.readDevice()
-    this.readDict()
-    this.readLocale()
-    this.renderRows()
+    this.refreshAll()
   },
 
   clearLog() {

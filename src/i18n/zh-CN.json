@@ -48,7 +48,19 @@
       "result": "测试结果",
       "refresh": "刷新",
       "clear": "清空",
-      "unknown": "未探测"
+      "unknown": "未探测",
+      "readFail": "读失败",
+      "osFail": "读取失败",
+      "dictUnit": "万",
+      "fail": "失败",
+      "noRecord": "无记录",
+      "verdict": {
+        "ok": "可用",
+        "loadFail": "加载崩",
+        "open": "能开",
+        "enterFail": "进页崩",
+        "na": "未测"
+      }
     },
     "home": {
       "title": "倒数日",

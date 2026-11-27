@@ -58,7 +58,19 @@ const DICT = {
       result: '测试结果',
       refresh: '刷新',
       clear: '清空',
-      unknown: '未探测'
+      unknown: '未探测',
+      readFail: '读失败',
+      osFail: '读取失败',
+      dictUnit: '万',
+      fail: '失败',
+      noRecord: '无记录',
+      verdict: {
+        ok: '可用',
+        loadFail: '加载崩',
+        open: '能开',
+        enterFail: '进页崩',
+        na: '未测'
+      }
     },
     home: {
       title: '倒数日',
@@ -160,7 +172,19 @@ const DICT = {
       result: 'Result',
       refresh: 'Refresh',
       clear: 'Clear',
-      unknown: 'Unknown'
+      unknown: 'Unknown',
+      readFail: 'Read fail',
+      osFail: 'Read fail',
+      dictUnit: 'k',
+      fail: 'Err',
+      noRecord: 'None',
+      verdict: {
+        ok: 'OK',
+        loadFail: 'Load',
+        open: 'Open',
+        enterFail: 'Enter',
+        na: 'NA'
+      }
     },
     home: {
       title: 'Timer',
@@ -262,7 +286,19 @@ const DICT = {
       result: '結果',
       refresh: '更新',
       clear: '消去',
-      unknown: '未検出'
+      unknown: '未検出',
+      readFail: '読失敗',
+      osFail: '読込失敗',
+      dictUnit: '万',
+      fail: '失敗',
+      noRecord: 'なし',
+      verdict: {
+        ok: '可用',
+        loadFail: '読込崩',
+        open: '開',
+        enterFail: '遷移崩',
+        na: '未測'
+      }
     },
     home: {
       title: '残り日数',

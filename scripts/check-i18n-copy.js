@@ -105,6 +105,17 @@ const ROWS = [
   ['诊断标签.测试结果', ['message.diag.result'], 1.5],
   ['诊断按钮.刷新', ['message.diag.refresh'], 2.0],
   ['诊断按钮.清空', ['message.diag.clear'], 2.0],
+  // 2026-11-27 收尾：诊断页的「值」也显示在 UI 上（且按语言重算），必须纳入行级判据。
+  // .v 28px 独占整行 168px=7P，给 2.0P；结论行 .rv 24px 右对齐，给 1.0P。
+  ['诊断值.读失败', ['message.diag.readFail'], 2.0],
+  ['诊断值.读取失败', ['message.diag.osFail'], 2.0],
+  ['诊断值.空态', ['message.diag.noRecord'], 1.0],
+  ['诊断值.失败前缀', ['message.diag.fail'], 1.0],
+  ['诊断结论.可用', ['message.diag.verdict.ok'], 1.0],
+  ['诊断结论.加载崩', ['message.diag.verdict.loadFail'], 1.0],
+  ['诊断结论.能开', ['message.diag.verdict.open'], 1.0],
+  ['诊断结论.进页崩', ['message.diag.verdict.enterFail'], 1.0],
+  ['诊断结论.未测', ['message.diag.verdict.na'], 1.0],
 
   // ---- 首页 cd-list（2026-11-15 迁入）----
   // 页头胶囊可用宽约 134px@30px，给 1.0P；空态与 hero 单位都是居中独占整行，给 1.0P。

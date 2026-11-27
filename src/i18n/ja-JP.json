@@ -48,7 +48,19 @@
       "result": "結果",
       "refresh": "更新",
       "clear": "消去",
-      "unknown": "未検出"
+      "unknown": "未検出",
+      "readFail": "読失敗",
+      "osFail": "読込失敗",
+      "dictUnit": "万",
+      "fail": "失敗",
+      "noRecord": "なし",
+      "verdict": {
+        "ok": "可用",
+        "loadFail": "読込崩",
+        "open": "開",
+        "enterFail": "遷移崩",
+        "na": "未測"
+      }
     },
     "home": {
       "title": "残り日数",
