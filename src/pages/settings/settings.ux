@@ -239,13 +239,29 @@ export default {
 
   cycleLocale() {
     const self = this
-    const i = LOCALES.indexOf(this.locale)
+    const prev = this.locale
+    const i = LOCALES.indexOf(prev)
     const next = LOCALES[(i + 1) % LOCALES.length]
+    // 立即换文案，保证点击回执的即时性（不等落盘回调）。
     this.locale = next
     this.localeLabel = this.labelOf(next)
-    // 先换文案（立即生效，不等 storage 回调），再落盘
     this.applyLang(next)
-    storage.set({ key: LOCALE_KEY, value: next })
+    // 落盘必须带回调：无回调的 set 在部分快应用实现上不保证写入被调度，
+    // 会出现「设置页显示已切到 EN、其它页读到旧值仍是中文」的假成功。
+    // 写入失败时回退显示，不让用户停留在一个没生效的假状态。
+    storage.set({
+      key: LOCALE_KEY,
+      value: next,
+      success: function () {
+        probe.mark('locale', 'save', next + ' ok')
+      },
+      fail: function (e, code) {
+        self.locale = prev
+        self.localeLabel = self.labelOf(prev)
+        self.applyLang(prev)
+        probe.mark('locale', 'save', next + ' fail ' + code)
+      }
+    })
   },
 
   applyLocale(v) {
