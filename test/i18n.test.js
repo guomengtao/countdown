@@ -96,6 +96,22 @@ ok('settings 与 theme 的所有英文值均满足', function () {
   assert.deepStrictEqual(bad, [], '超长英文单词：\n    ' + bad.join('\n    '))
 })
 
+console.log('\n4b. 首页工具行词条：模板引用的 key 必须在三语齐备')
+// 回归护栏：a1e1af4 只换了词表没改 cd-list 模板，四个工具行标签硬编码中文，
+// 原测试因词表齐全仍全绿。此断言把「模板实际引用的 home key」显式钉住。
+ok('首页工具行 4 词条三语非空', function () {
+  const keys = ['sortRecent', 'sortName', 'layoutHero', 'layoutList']
+  ;['zh', 'en', 'ja'].forEach(function (lang) {
+    const home = I18N.DICT[lang].home
+    keys.forEach(function (k) {
+      assert.ok(home[k] && String(home[k]).length > 0, lang + '.home.' + k + ' 缺失或为空')
+    })
+  })
+})
+ok('首页设置键已一词化（60px 定宽胶囊容量 2.5P）', function () {
+  assert.strictEqual(I18N.DICT.en.home.setup, 'Set', '英文设置键须 ≤2.5P，Setup 会截成 Setu')
+})
+
 console.log('\n5. imeLangOf：界面语言 → 键盘语言（cn/en/jp）')
 ok('zh/en/ja 三语映射', function () {
   assert.strictEqual(I18N.imeLangOf('zh-CN'), 'cn')

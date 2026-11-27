@@ -56,7 +56,11 @@
       "setup": "设置",
       "unitDay": "天",
       "unitAgo": "天前",
-      "unitFuture": "天后"
+      "unitFuture": "天后",
+      "sortRecent": "按时间",
+      "sortName": "按名称",
+      "layoutHero": "大字",
+      "layoutList": "列表"
     }
   }
 }

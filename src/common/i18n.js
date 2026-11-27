@@ -66,7 +66,11 @@ const DICT = {
       setup: '设置',
       unitDay: '天',
       unitAgo: '天前',
-      unitFuture: '天后'
+      unitFuture: '天后',
+      sortRecent: '按时间',
+      sortName: '按名称',
+      layoutHero: '大字',
+      layoutList: '列表'
     }
   },
   en: {
@@ -123,10 +127,14 @@ const DICT = {
       emptyMain: 'No items',
       emptySub: 'Add below',
       addBtn: 'Add',
-      setup: 'Setup',
+      setup: 'Set',
       unitDay: 'days',
       unitAgo: 'ago',
-      unitFuture: 'left'
+      unitFuture: 'left',
+      sortRecent: 'Date',
+      sortName: 'Name',
+      layoutHero: 'Big',
+      layoutList: 'List'
     }
   },
   ja: {
@@ -186,7 +194,11 @@ const DICT = {
       setup: '設定',
       unitDay: '日',
       unitAgo: '日前',
-      unitFuture: '日後'
+      unitFuture: '日後',
+      sortRecent: '日付順',
+      sortName: '名前順',
+      layoutHero: '大字',
+      layoutList: '一覧'
     }
   }
 }

@@ -53,10 +53,14 @@
       "emptyMain": "No items",
       "emptySub": "Add below",
       "addBtn": "Add",
-      "setup": "Setup",
+      "setup": "Set",
       "unitDay": "days",
       "unitAgo": "ago",
-      "unitFuture": "left"
+      "unitFuture": "left",
+      "sortRecent": "Date",
+      "sortName": "Name",
+      "layoutHero": "Big",
+      "layoutList": "List"
     }
   }
 }

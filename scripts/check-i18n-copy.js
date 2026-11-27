@@ -113,11 +113,18 @@ const ROWS = [
   ['首页空态主', ['message.home.emptyMain'], 1.0],
   ['首页空态副', ['message.home.emptySub'], 1.0],
   ['首页添加键', ['message.home.addBtn'], 1.0],
-  ['首页设置键', ['message.home.setup'], 1.0],
+  // 设置键是 60px 定宽胶囊（.act-set width:60px @24px ⇒ 总容量 2.5P），中文「设置」=2.0P，
+  // 只剩 0.5P 宽裕。原写 1.0P 是虚宽裕，放行了英文 Setup(2.75P) → 真机截成「Setu」。
+  // 词表已一词化为 Set(1.65P)，这里按真实几何给 0.5P。
+  ['首页设置键', ['message.home.setup'], 0.5],
   ['首页分组.已结束', ['message.home.ended'], 1.0],
   ['首页今天', ['message.home.today'], 1.0],
   ['首页单位.过去', ['message.home.unitAgo'], 1.0],
-  ['首页单位.hero未来', ['message.home.unitFuture'], 1.0]
+  ['首页单位.hero未来', ['message.home.unitFuture'], 1.0],
+  // 工具行：两端 space-between，左「排序」右「版式」，双列同行按左右合计互借额度。
+  // 中文 按时间(4.0P)+列表(2.0P)=6.0P；英文 Date(2.2P)+List(2.2P)=4.4P，达标。
+  ['首页工具行.排序', ['message.home.sortRecent', 'message.home.layoutList']],
+  ['首页工具行.版式', ['message.home.sortName', 'message.home.layoutHero']]
 ]
 
 if (!fs.existsSync(path.join(I18N_DIR, 'defaults.json'))) {

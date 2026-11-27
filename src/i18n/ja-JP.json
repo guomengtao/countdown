@@ -56,7 +56,11 @@
       "setup": "設定",
       "unitDay": "日",
       "unitAgo": "日前",
-      "unitFuture": "日後"
+      "unitFuture": "日後",
+      "sortRecent": "日付順",
+      "sortName": "名前順",
+      "layoutHero": "大字",
+      "layoutList": "一覧"
     }
   }
 }

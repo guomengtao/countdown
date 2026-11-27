@@ -19,12 +19,15 @@
     <!-- 工具行：只有列表非空时出现。改成纯文字链接（原来是两枚 44px 胶囊），
          iOS 风格的列表页不放常驻按钮，操作降为弱提示不抢视线。 -->
     <div class="toolbar" if="{{ countdownList.length > 0 }}">
-      <text class="toolbar-link" onclick="toggleSort" style="color: {{ theme.textSecondary }}">{{ sortRecent ? '按时间' : '按名称' }}</text>
+      <!-- 两个标签由脚本查字典下发（模板只渲染结果字符串，不拼 key）。
+           规范：docs/应用内语言切换-技术实现流程-20261115.md 步骤 3「两个禁止」。
+           词条 message.home.sortRecent/sortName/layoutHero/layoutList。 -->
+      <text class="toolbar-link" onclick="toggleSort" style="color: {{ theme.textSecondary }}">{{ sortLabel }}</text>
       <!-- 右侧是「版式」切换而不是「清空」（2026-11-02 用户决定）：
            版式是高频轻操作，清空是低频危险操作，两者的热区权重不该一样。
            清空下沉到设置页（那里才有二次确认的位置）。 -->
       <text class="toolbar-link" onclick="toggleLayout"
-            style="color: {{ theme.accent }}">{{ layout === 'hero' ? '大字' : '列表' }}</text>
+            style="color: {{ theme.accent }}">{{ layoutLabel }}</text>
     </div>
 
     <scroll class="list-scroll" scroll-y="{{true}}">
@@ -147,27 +150,40 @@ export default {
     countdownList: [],
     // 列表版式：list = 简单列表（默认，两行一条） / hero = 大字（竖版居中）。key cd_layout
     layout: "list",
+    // 工具行两个标签：中文初值，onInit 读到语言偏好后由 refreshToolbarLabels 按字典重算。
+    // 模板只渲染字面量，不在模板里拼 t.home[key]（动态 key 会崩，pit-20261115-190）。
+    sortLabel: "按时间",
+    layoutLabel: "列表",
     sortRecent: true,
     clearAllConfirm: false,
     clearTimer: null
   },
 
-  onInit() {
-    // 语言：与其它页共用 cd_locale。单位文案（天/天前/天后）是 decorate 时算进 item 的，
-    // 所以偏好晚到时要重算一遍，否则会出现「页面标题变了、单位还是中文」。
+  // 语言偏好：与其它页共用 cd_locale。单位文案（天/天前/天后）是 decorate 时算进 item 的，
+  // 所以偏好晚到时要重算 decorate，否则「页面标题变了、单位还是中文」。
+  // onInit 与 onShow 都要调：用户在设置页切完语言返回首页，onShow 不重读会停在旧语言
+  // （规范 §步骤4「只改 data.t 立即生效」的前提是页面重新取到偏好）。
+  loadLocale() {
     var langSelf = this
     storage.get({
       key: "cd_locale",
       success: function (v) {
         langSelf.t = I18N.forPref(v || "auto")
+        langSelf.refreshToolbarLabels()
         if (langSelf.countdownList && langSelf.countdownList.length) {
           langSelf.decorate(langSelf.countdownList)
+          langSelf.countdownList = langSelf.countdownList.slice()
         }
       },
       fail: function () {
         langSelf.t = I18N.forPref("auto")
+        langSelf.refreshToolbarLabels()
       }
     })
+  },
+
+  onInit() {
+    this.loadLocale()
     var self = this
     // 版本号：从 manifest 读，不在代码里写死
     app.getInfo({
@@ -187,7 +203,8 @@ export default {
   },
 
   onShow() {
-    // 从编辑页 / 设置页返回必须重读：否则新增、删除、换主题/换版式都不可见
+    // 从编辑页 / 设置页返回必须重读：否则新增、删除、换主题/换版式/换语言都不可见
+    this.loadLocale()
     this.loadLayout()
     this.loadList()
   },
@@ -201,9 +218,11 @@ export default {
         // 老版本存的是 "card"（标准卡），现在这个值对应「简单列表」版式，
         // 一律归一到 list，不做数据迁移
         self.layout = (v === "hero") ? "hero" : "list"
+        self.refreshToolbarLabels()
       },
       fail: function () {
         self.layout = "list"
+        self.refreshToolbarLabels()
       }
     })
   },
@@ -320,6 +339,17 @@ export default {
     })
   },
 
+  // 工具行标签按当前 t 与状态重算——数据驱动页的文案必须在拿到字典后重建，
+  // 不能只在模板里换 t（规范 §五「数据驱动页」）。t 未就绪时落中文。
+  refreshToolbarLabels() {
+    var H = (this.t && this.t.home) || {
+      sortRecent: "按时间", sortName: "按名称",
+      layoutHero: "大字", layoutList: "列表"
+    }
+    this.sortLabel = this.sortRecent ? H.sortRecent : H.sortName
+    this.layoutLabel = (this.layout === "hero") ? H.layoutHero : H.layoutList
+  },
+
   // 版式一键切换：只写 storage + 改 layout，两套 DOM 共用同一份 decorate 字段，
   // 不需要重新加载数据（hero 用的 numText/heroUnit 在 decorate 里已经算好）
   toggleLayout() {
@@ -328,13 +358,14 @@ export default {
     storage.set({
       key: 'cd_layout',
       value: next,
-      success: function () { self.layout = next },
-      fail: function () { self.layout = next }
+      success: function () { self.layout = next; self.refreshToolbarLabels() },
+      fail: function () { self.layout = next; self.refreshToolbarLabels() }
     })
   },
 
   toggleSort() {
     this.sortRecent = !this.sortRecent
+    this.refreshToolbarLabels()
     var list = this.countdownList.slice()
     countdown.sortForDisplay(list, this.sortRecent ? "recent" : "name")
     this.decorate(list)
