@@ -1,0 +1,18 @@
+{
+  "schema": "ev-shot/1",
+  "tool": "ev-emu-cli/vela.py",
+  "created": "2026-11-27T09:34:30+08:00",
+  "devices": [
+    {
+      "serial": "emulator-11000",
+      "avd": "xiaomi_band",
+      "screen": "192x490",
+      "skin": "xiaomi_band"
+    }
+  ],
+  "size": [
+    281,
+    820
+  ],
+  "sha256": "f68f261a190f02878c86fdc8f27f435142b1e586311ac8e97fca7b0d609f3457"
+}
