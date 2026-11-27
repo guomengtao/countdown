@@ -141,6 +141,28 @@ ok('英文定宽胶囊词不超宽（96px@24px=4P / 80px@24px=3.33P）', functio
   assert.ok(I18N.DICT.en.edit.save.length <= 4, '英文保存词 ≤4 字母（80px 定宽）')
 })
 
+console.log('\n4d. 通用输入页 cd-name：模板实际引用的 input.* 必须三语齐备')
+// 回归护栏：cd-name 长期是最后一个中文硬编码页（保存按钮 + 默认标题/占位）。
+// 词表齐全但页面未接时测试仍会全绿——这里把模板引用的 key 显式钉住。
+ok('输入页 3 词条三语齐备', function () {
+  const keys = ['title', 'ph', 'save']
+  ;['zh','en','ja'].forEach(function (lang) {
+    const input = I18N.DICT[lang].input
+    assert.ok(input, lang + '.input 段缺失')
+    keys.forEach(function (k) {
+      assert.ok(input[k] && String(input[k]).length > 0, lang + '.input.' + k + ' 缺失或为空')
+    })
+  })
+})
+ok('英文保存键 ≤4 字母（176px@28px 定宽按钮）', function () {
+  assert.strictEqual(I18N.DICT.en.input.save, 'Save')
+})
+ok('forPref 返回的字典带 input 段（页面 data 初始化不会拿到 undefined）', function () {
+  ;['zh-CN','en','ja-JP'].forEach(function (pref) {
+    assert.ok(I18N.forPref(pref).input, pref + ' 的字典缺 input 段')
+  })
+})
+
 console.log('\n5. imeLangOf：界面语言 → 键盘语言（cn/en/jp）')
 ok('zh/en/ja 三语映射', function () {
   assert.strictEqual(I18N.imeLangOf('zh-CN'), 'cn')

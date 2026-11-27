@@ -14,7 +14,11 @@
      - screentype 必须写死 "rect"，pill-shaped 在 212×520 白屏
      - input-method 必须 onReady 后延迟 300ms 挂载，首帧挂载会被静默丢弃
      - .ime-host 必须 flex:1 且有 min-height，.top 必须 flex-shrink:0
-     字号只用 ev-six 四档：44 / 30 / 28 / 24 -->
+     字号只用 ev-six 四档：44 / 30 / 28 / 24
+
+     2026-11-27 多语言接入（evtask-D-evcountdown-261127-6mvxbf）：
+     界面文案走自建 t.input.*，键盘 initlang 与界面语言同源；标题/占位仍是调用方
+     传入的界面文案，未传时用词条兜底；用户已输入的内容一律原样保留、不翻译。 -->
 
 <template>
   <div class="page">
@@ -31,7 +35,7 @@
     </div>
 
     <div class="ok" onclick="save">
-      <text class="ok-t">保存</text>
+      <text class="ok-t">{{ t.input.save }}</text>
     </div>
 
     <!-- 键盘区：与 class-schedule/pages/chinese-input 完全同构 ——
@@ -44,7 +48,8 @@
             （212×520 上 pill-shaped 打不开，手环 11 真机七形态对照实测）。
          ③ 宿主必须是普通 div，不能是 scroll：scroll 不拉伸子元素，
             组件内部 position:absolute;bottom:0;width:100% 会退化到内容宽，
-            键盘塌缩到左下角。 -->
+            键盘塌缩到左下角。
+         ④ initlang 由 I18N.imeLangOf 从同一个 cd_locale 映射，页面不自己判断语言。 -->
     <div class="ime-host">
       <input-method
         hide="{{ false }}"
@@ -52,6 +57,7 @@
         maxlength="{{ maxLen }}"
         vibratemode="short"
         screentype="{{ screenType }}"
+        initlang="{{ imeLang }}"
         oncomplete="onChar"
         ondelete="onDel"
       ></input-method>
@@ -63,17 +69,27 @@
 import router from '@system.router'
 import storage from '@system.storage'
 import device from '@system.device'
+const I18N = require('../../common/i18n.js')
 
 var DEFAULT_RETURN_KEY = 'cd_edit_name'
+var LOCALE_KEY = 'cd_locale'
 
 export default {
   data: {
-    pageTitle: '输入名称',
-    placeholder: '输入名称',
+    // 默认取中文词条，避免异步读偏好前首帧出现空标题
+    pageTitle: I18N.getT('zh').input.title,
+    placeholder: I18N.getT('zh').input.ph,
     text: '',
     maxLen: 6,
     screenType: 'rect',   // 默认 rect：getInfo 是异步的，回调前会先渲染一帧
-    returnKey: DEFAULT_RETURN_KEY
+    returnKey: DEFAULT_RETURN_KEY,
+    // 自建词表：模板只取 t.input.xxx 字面量属性，不拼 key
+    t: I18N.getT('zh'),
+    // 自建键盘初始语言 cn/en/jp：与界面语言同源，英文界面不再先弹中文拼音
+    imeLang: 'cn',
+    // 标题/占位是调用方传入的界面文案；读到才覆盖，未读时用词条兜底
+    hasCustomTitle: false,
+    hasCustomPh: false
   },
 
   onInit() {
@@ -92,12 +108,12 @@ export default {
     // 五个参数并行读，互不依赖；读不到就保持默认值，不阻塞页面渲染
     storage.get({
       key: 'chinese_input_title',
-      success: function (d) { if (d) self.pageTitle = d },
+      success: function (d) { if (d) { self.pageTitle = d; self.hasCustomTitle = true } },
       fail: function () {}
     })
     storage.get({
       key: 'chinese_input_placeholder',
-      success: function (d) { if (d) self.placeholder = d },
+      success: function (d) { if (d) { self.placeholder = d; self.hasCustomPh = true } },
       fail: function () {}
     })
     storage.get({
@@ -118,6 +134,29 @@ export default {
       success: function (d) { if (d) self.returnKey = String(d) },
       fail: function () {}
     })
+    this.loadLocale()
+  },
+
+  onShow() {
+    // 与首页/添加页同口径：从设置页切语言返回后重读，避免停留在旧文案
+    this.loadLocale()
+  },
+
+  loadLocale() {
+    const self = this
+    storage.get({
+      key: LOCALE_KEY,
+      success: function (v) { self.applyLang(v || 'auto') },
+      fail: function () { self.applyLang('auto') }
+    })
+  },
+
+  applyLang(pref) {
+    // 同一个 pref 同时决定界面词表与键盘初始语言，避免两者错位
+    this.t = I18N.forPref(pref)
+    this.imeLang = I18N.imeLangOf(pref)
+    if (!this.hasCustomTitle) this.pageTitle = this.t.input.title
+    if (!this.hasCustomPh) this.placeholder = this.t.input.ph
   },
 
   onChar(evt) {

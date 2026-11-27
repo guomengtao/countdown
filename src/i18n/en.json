@@ -31,6 +31,11 @@
       "ph": "Name",
       "save": "Save"
     },
+    "input": {
+      "title": "Name",
+      "ph": "Name",
+      "save": "Save"
+    },
     "diag": {
       "title": "Diag",
       "hint": "Send to dev",

@@ -159,7 +159,14 @@ const ROWS = [
   ['添加错误.范围', ['message.edit.errDateRange'], 1.0],
   // 颜色名 .color-name 24px 独占，中文 2P，给 1.0P（英文 Ocean 2.2P / Violet 3.3P 需逐词看）。
   ['添加颜色名.海蓝', ['message.edit.colorBlue'], 1.4],
-  ['添加颜色名.紫罗', ['message.edit.colorViolet'], 1.4]
+  ['添加颜色名.紫罗', ['message.edit.colorViolet'], 1.4],
+
+  // ---- 通用输入页 cd-name（2026-11-27 接入）----
+  // .hd-t 28px 胶囊可用宽约 134px；.disp 176px / .ph 24px 可用约 152px；
+  // .ok 176px @28px 容量约 7.3P。三处均为居中单行、右侧无对齐对象，给 1.0P。
+  ['输入页头', ['message.input.title'], 1.0],
+  ['输入占位', ['message.input.ph'], 1.0],
+  ['输入保存键', ['message.input.save'], 1.0]
 ]
 
 if (!fs.existsSync(path.join(I18N_DIR, 'defaults.json'))) {

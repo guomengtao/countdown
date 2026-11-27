@@ -41,6 +41,11 @@ const DICT = {
       ph: '输入昵称',
       save: '保存'
     },
+    input: {
+      title: '输入名称',
+      ph: '输入名称',
+      save: '保存'
+    },
     diag: {
       title: '诊断信息',
       hint: '截图发给开发者',
@@ -138,6 +143,11 @@ const DICT = {
       ph: 'Name',
       save: 'Save'
     },
+    input: {
+      title: 'Name',
+      ph: 'Name',
+      save: 'Save'
+    },
     diag: {
       title: 'Diag',
       hint: 'Send to dev',
@@ -231,6 +241,11 @@ const DICT = {
       amber: 'アンバー'
     },
     nickname: {
+      title: '名前',
+      ph: '名前',
+      save: '保存'
+    },
+    input: {
       title: '名前',
       ph: '名前',
       save: '保存'
