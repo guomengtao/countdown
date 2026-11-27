@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.countdown",
   "name": "Ev倒数日",
-  "versionName": "0.6.53",
-  "versionCode": 193,
+  "versionName": "0.6.54",
+  "versionCode": 194,
   "minPlatformVersion": 1060,
   "icon": "/logo.png",
   "deviceTypeList": [

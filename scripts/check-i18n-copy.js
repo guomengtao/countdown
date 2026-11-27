@@ -86,6 +86,10 @@ const ROWS = [
   ['昵称页头', ['message.nickname.title'], 1.0],
   ['昵称占位', ['message.nickname.ph'], 1.0],
   ['保存按钮', ['message.nickname.save'], 1.0],
+  // 末两处硬编码（2026-11-27）：保存失败提示落在 disp 区（176px@30px），
+  // 键盘 T9 选择键落在 94px 定宽按钮；英文按宽度改用短词，不做直译。
+  ['昵称保存失败', ['message.nickname.saveFail'], 1.0],
+  ['键盘选择键', ['message.ime.select'], 1.0],
   // ---- 主题页（2026-11-15 迁入）----
   // 页头复用 message.settings.theme（同一个词，语义一致）；列表项名走 message.theme.*，
   // 已在设置页主题行按最宽值（暗紫魅影）校验，这里不重复。

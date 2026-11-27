@@ -39,7 +39,11 @@ const DICT = {
     nickname: {
       title: '设置昵称',
       ph: '输入昵称',
-      save: '保存'
+      save: '保存',
+      saveFail: '保存失败'
+    },
+    ime: {
+      select: '选择'
     },
     input: {
       title: '输入名称',
@@ -153,7 +157,11 @@ const DICT = {
     nickname: {
       title: 'Name',
       ph: 'Name',
-      save: 'Save'
+      save: 'Save',
+      saveFail: 'Failed'
+    },
+    ime: {
+      select: 'OK'
     },
     input: {
       title: 'Name',
@@ -267,7 +275,11 @@ const DICT = {
     nickname: {
       title: '名前',
       ph: '名前',
-      save: '保存'
+      save: '保存',
+      saveFail: '失敗'
+    },
+    ime: {
+      select: '選択'
     },
     input: {
       title: '名前',

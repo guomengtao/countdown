@@ -188,6 +188,32 @@ ok('verdict 5 key 三语齐备，英文单位改为 k', function () {
   assert.strictEqual(I18N.DICT.en.diag.dictUnit, 'k', '英文词库数用 k，换算口径须为 1000')
 })
 
+console.log('\n4f. 末两处硬编码：nickname.saveFail 与键盘 ime.select')
+ok('两词条三语齐备', function () {
+  ;['zh','en','ja'].forEach(function (lang) {
+    const d = I18N.DICT[lang]
+    assert.ok(d.nickname && d.nickname.saveFail, lang + '.nickname.saveFail 缺失')
+    assert.ok(d.ime && d.ime.select, lang + '.ime.select 缺失')
+  })
+})
+ok('英文按宽度用短词（Failed / OK），不做直译', function () {
+  assert.strictEqual(I18N.DICT.en.nickname.saveFail, 'Failed')
+  assert.strictEqual(I18N.DICT.en.ime.select, 'OK')
+})
+ok('forPref 返回的字典带 ime 段（键盘 prop 不会拿到 undefined）', function () {
+  ;['zh-CN','en','ja-JP'].forEach(function (pref) {
+    const d = I18N.forPref(pref)
+    assert.ok(d.ime && d.ime.select, pref + ' 的字典缺 ime.select')
+  })
+})
+ok('InputMethod 模板不再写死中文「选择」', function () {
+  const fs = require('fs')
+  const path = require('path')
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'InputMethod', 'InputMethod.ux'), 'utf-8')
+  assert.ok(src.indexOf('{{labelselect}}') >= 0, '键盘模板未使用 labelselect 属性')
+  assert.ok(!/>选择</.test(src) && !/>\s*选择\s*</.test(src), '键盘模板仍有中文「选择」硬编码')
+})
+
 console.log('\n5. imeLangOf：界面语言 → 键盘语言（cn/en/jp）')
 ok('zh/en/ja 三语映射', function () {
   assert.strictEqual(I18N.imeLangOf('zh-CN'), 'cn')

@@ -124,7 +124,7 @@
             </div>
           </scroll>
           <div style="position: absolute;top:99px;left:95px;width:294px;height:60px;" show="{{downFlag===''&&!numFlag}}">
-            <text class="calbtnt9" @click="onSelect('select')">选择</text>
+            <text class="calbtnt9" @click="onSelect('select')">{{labelselect}}</text>
             <text class="calbtnt9" for="{{item in keys['t9'][0]}}" @click="onSelect(item)">{{item.toUpperCase()}}</text>
           </div>
           <div style="position: absolute;top:163px;left:95px;width:294px;height:60px;" show="{{downFlag===''&&!numFlag}}">
@@ -165,7 +165,7 @@
           <div style="top:77px;height:189px;width:100%;align-items: stretch;justify-content: space-between;flex-direction: column;padding:6px 3px">
             <div class="keyboard-rows-rect-t9">
               <text class="calbtnt9 calbtnt9-rect" @click="onSelect('select')">
-                选择
+                {{labelselect}}
                 <span if="{{waitingList.length != 0}}" class="waiting-keys" style="color:rgb(13,132,255);" @click="onSelectWaiting(waitingIndex)">
                   {{waitingList[waitingIndex].toUpperCase()}}
                 </span>
@@ -365,6 +365,11 @@ export default {
     // 这里只做「初始值」：用户仍可点左上角 lang 键 cn→en→jp 循环覆盖。
     initlang: {
       default: "cn",
+    },
+    // T9「选择」键文案由宿主页按当前界面语言注入，组件内不持有界面文案。
+    // 默认值保留中文，兼容尚未接入词表的实验页调用方。
+    labelselect: {
+      default: "选择",
     },
   },
   data: {

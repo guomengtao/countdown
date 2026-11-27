@@ -29,7 +29,11 @@
     "nickname": {
       "title": "Name",
       "ph": "Name",
-      "save": "Save"
+      "save": "Save",
+      "saveFail": "Failed"
+    },
+    "ime": {
+      "select": "OK"
     },
     "input": {
       "title": "Name",

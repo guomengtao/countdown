@@ -46,6 +46,7 @@
         vibratemode="short"
         screentype="rect"
         initlang="{{ imeLang }}"
+        labelselect="{{ t.ime.select }}"
         dictionarypath="/components/InputMethod/assets/dictionary/"
         oncomplete="onChar"
         ondelete="onDel"
@@ -79,6 +80,16 @@ export default {
       },
       fail: function () {}
     })
+    this.loadLocale()
+  },
+
+  onShow() {
+    // 从设置页切语言返回后重读，避免页头/按钮/键盘选择键停留在旧语言
+    this.loadLocale()
+  },
+
+  loadLocale() {
+    const self = this
     // 语言：与设置页共用 cd_locale，auto 时跟随系统（I18N.forPref 内部处理）
     // 同一个 pref 同时决定界面词表与键盘初始语言，保证两者不会错位
     storage.get({
@@ -121,7 +132,7 @@ export default {
         router.back()
       },
       fail: function () {
-        self.text = '保存失败'
+        self.text = self.t.nickname.saveFail
       }
     })
   },

@@ -58,6 +58,7 @@
         vibratemode="short"
         screentype="{{ screenType }}"
         initlang="{{ imeLang }}"
+        labelselect="{{ t.ime.select }}"
         oncomplete="onChar"
         ondelete="onDel"
       ></input-method>

@@ -29,7 +29,11 @@
     "nickname": {
       "title": "设置昵称",
       "ph": "输入昵称",
-      "save": "保存"
+      "save": "保存",
+      "saveFail": "保存失败"
+    },
+    "ime": {
+      "select": "选择"
     },
     "input": {
       "title": "输入名称",
