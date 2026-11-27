@@ -112,6 +112,35 @@ ok('首页设置键已一词化（60px 定宽胶囊容量 2.5P）', function () 
   assert.strictEqual(I18N.DICT.en.home.setup, 'Set', '英文设置键须 ≤2.5P，Setup 会截成 Setu')
 })
 
+console.log('\n4c. 添加/编辑页词条：模板与脚本派生的 key 必须三语齐备')
+// 回归护栏：cd-edit 历史上模板+脚本共 10+ 处中文硬编码从未接词条，
+// 词表齐全但页面未必接——这里钉住「页面用到的 key 三语非空」与动态占位符。
+ok('添加页 31 词条三语齐备', function () {
+  const keys = ['titleAdd','titleEdit','name','namePh','namePhMax','mode','modeDown','modeUp',
+    'date','y','m','d','calSolar','calLunar','color','showHome','save','confirm','del',
+    'dayToday','dayUp','dayLeft','dayAgo','errNoName','errDateRange',
+    'colorBlue','colorMint','colorAmber','colorRose','colorViolet','colorGold']
+  ;['zh','en','ja'].forEach(function (lang) {
+    const edit = I18N.DICT[lang].edit
+    assert.ok(edit, lang + '.edit 段缺失')
+    keys.forEach(function (k) {
+      assert.ok(edit[k] && String(edit[k]).length > 0, lang + '.edit.' + k + ' 缺失或为空')
+    })
+  })
+})
+ok('动态天数占位符 {n} 三语保留（拼接在脚本，不在模板）', function () {
+  ;['zh','en','ja'].forEach(function (lang) {
+    const e = I18N.DICT[lang].edit
+    ;['dayUp','dayLeft','dayAgo'].forEach(function (k) {
+      assert.ok(e[k].indexOf('{n}') >= 0, lang + '.edit.' + k + ' 缺 {n} 占位符')
+    })
+  })
+})
+ok('英文定宽胶囊词不超宽（96px@24px=4P / 80px@24px=3.33P）', function () {
+  assert.ok(I18N.DICT.en.edit.modeUp.length <= 7, '英文正计时词 ≤7 字母')
+  assert.ok(I18N.DICT.en.edit.save.length <= 4, '英文保存词 ≤4 字母（80px 定宽）')
+})
+
 console.log('\n5. imeLangOf：界面语言 → 键盘语言（cn/en/jp）')
 ok('zh/en/ja 三语映射', function () {
   assert.strictEqual(I18N.imeLangOf('zh-CN'), 'cn')

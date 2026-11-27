@@ -11,10 +11,10 @@
          本页不再内嵌 input-method 组件 —— 多一个宿主就多一份崩溃面，
          且页面 bundle 会平白膨胀（2026-10-21 决策变更，撤销方案 B） -->
     <div class="field">
-      <text class="field-label" style="color: {{ theme.textSecondary }}">名称</text>
+      <text class="field-label" style="color: {{ theme.textSecondary }}">{{ t.edit.name }}</text>
       <div class="name-row" onclick="openInputPage" style="background-color: {{ theme.card }}">
         <text class="name-value" if="{{ title.length }}" style="color: {{ theme.text }}">{{ title }}</text>
-        <text class="name-placeholder" if="{{ !title.length }}" style="color: {{ theme.textMuted }}">输入名称</text>
+        <text class="name-placeholder" if="{{ !title.length }}" style="color: {{ theme.textMuted }}">{{ t.edit.namePh }}</text>
       </div>
       <text class="err-text" if="{{ errMsg.length }}" style="color: {{ theme.deleteText }}">{{ errMsg }}</text>
     </div>
@@ -24,7 +24,7 @@
          正计时的常见用法是「大学第几天」「戒烟第几天」这类纪念式计数。 -->
     <div class="field">
       <div class="label-row">
-        <text class="field-label" style="color: {{ theme.textSecondary }}">模式</text>
+        <text class="field-label" style="color: {{ theme.textSecondary }}">{{ t.edit.mode }}</text>
         <div class="cal-toggle" onclick="toggleMode" style="background-color: {{ theme.border }}">
           <text class="cal-toggle-text" style="color: {{ theme.accent }}">{{ modeText }}</text>
         </div>
@@ -38,15 +38,15 @@
          不新增行、不新增页面，落盘永远是公历 dateStr。 -->
     <div class="field">
       <div class="label-row">
-        <text class="field-label" style="color: {{ theme.textSecondary }}">日期</text>
+        <text class="field-label" style="color: {{ theme.textSecondary }}">{{ t.edit.date }}</text>
         <div class="cal-toggle" onclick="toggleCalendar" style="background-color: {{ theme.border }}">
           <text class="cal-toggle-text" style="color: {{ theme.accent }}">{{ calendarText }}</text>
         </div>
       </div>
       <div class="picker-head">
-        <text class="picker-unit" style="color: {{ theme.textMuted }}">年</text>
-        <text class="picker-unit" style="color: {{ theme.textMuted }}">月</text>
-        <text class="picker-unit" style="color: {{ theme.textMuted }}">日</text>
+        <text class="picker-unit" style="color: {{ theme.textMuted }}">{{ t.edit.y }}</text>
+        <text class="picker-unit" style="color: {{ theme.textMuted }}">{{ t.edit.m }}</text>
+        <text class="picker-unit" style="color: {{ theme.textMuted }}">{{ t.edit.d }}</text>
       </div>
       <div class="picker-row" style="background-color: {{ theme.card }}">
         <picker class="date-picker" type="text" range="{{ yearStrs }}" selected="{{ yIdx }}"
@@ -65,7 +65,7 @@
          统一走 background-color 最稳。 -->
     <div class="field">
       <div class="label-row">
-        <text class="field-label" style="color: {{ theme.textSecondary }}">颜色</text>
+        <text class="field-label" style="color: {{ theme.textSecondary }}">{{ t.edit.color }}</text>
         <text class="color-name" style="color: {{ colorNameColor }}">{{ colorName }}</text>
       </div>
       <div class="color-row">
@@ -82,7 +82,7 @@
          列表页退成纯只读。新增态不显示：新条目默认上首页。 -->
     <div class="field" if="{{ editId.length }}">
       <div class="switch-row">
-        <text class="switch-text" style="color: {{ theme.textSecondary }}">首页显示</text>
+        <text class="switch-text" style="color: {{ theme.textSecondary }}">{{ t.edit.showHome }}</text>
         <div class="switch-btn" onclick="toggleEnabled"
              style="background-color: {{ enabled ? theme.accent : theme.btnSecondary }}">
           <text class="switch-label" style="color: {{ enabled ? theme.bg : theme.btnSecondaryText }}">{{ enabled ? 'ON' : 'OFF' }}</text>
@@ -93,7 +93,7 @@
     <!-- 新增态：保存占满整行 -->
     <div class="action-row" if="{{ !editId.length }}">
       <div class="save-btn" onclick="doSave" style="background-color: {{ canSave ? theme.accent : theme.btnSecondary }}">
-        <text class="save-label" style="color: {{ canSave ? theme.bg : theme.btnSecondaryText }}">保存</text>
+        <text class="save-label" style="color: {{ canSave ? theme.bg : theme.btnSecondaryText }}">{{ t.edit.save }}</text>
       </div>
     </div>
 
@@ -102,10 +102,10 @@
          两行叠放会超出 490 屏高把删除顶出屏幕，故并排。 -->
     <div class="action-row" if="{{ editId.length }}">
       <div class="save-btn2" onclick="doSave" style="background-color: {{ canSave ? theme.accent : theme.btnSecondary }}">
-        <text class="save-label" style="color: {{ canSave ? theme.bg : theme.btnSecondaryText }}">保存</text>
+        <text class="save-label" style="color: {{ canSave ? theme.bg : theme.btnSecondaryText }}">{{ t.edit.save }}</text>
       </div>
       <div class="del-btn" onclick="doDelete" style="background-color: {{ delConfirm ? theme.deleteText : theme.deleteBg }}">
-        <text class="save-label" style="color: {{ delConfirm ? theme.bg : theme.deleteText }}">{{ delConfirm ? '确认' : '删除' }}</text>
+        <text class="save-label" style="color: {{ delConfirm ? theme.bg : theme.deleteText }}">{{ delLabel }}</text>
       </div>
     </div>
   </scroll>
@@ -117,20 +117,27 @@ var storage = require("@system.storage")
 const countdown = require("../../data/countdown.js")
 const theme = require("../../data/theme.js")
 const lunar = require("../../data/lunar.js")
+const I18N = require("../../common/i18n.js")
 
 var EDIT_ID_KEY = "cd_edit_id"      // 列表页写入：要编辑的条目 id（add 模式不写）
 var NAME_RESULT_KEY = "cd_edit_name"  // cd-name 回填本页名称用的键
 var DELAY_MS = 5000                 // 删除二次确认窗口
+var LOCALE_KEY = "cd_locale"
+var LOCALES = ["auto", "zh-CN", "en", "ja-JP"]
 
 export default {
   private: {
-    pageTitle: "添加",
+    // 自建 t：模板只取 t.edit.xxx 字面量，不拼 key（规范 pit-20261115-190）
+    t: I18N.getT("zh"),
+    delLabel: "删除",
+    pageTitle: "添加倒数日",
     editId: "",
     title: "",
     maxLen: 6,
     iconTheme: "dark",
     isLight: false,
     errMsg: "",
+    errKey: "",
     delConfirm: false,
     delTimer: null,
     // 首页显示（原列表页详情弹层的开关，弹层删除后归本页）
@@ -189,8 +196,49 @@ export default {
     }
   },
 
+  // ---- 多语言（自建 t，规范 §3.21-9）----
+  // 本页是数据驱动页：modeText/calendarText/颜色名/daysText/pageTitle/delLabel
+  // 都是「脚本派生字段」，光换 t 不会变，必须在拿到字典后逐项重建（不碰数据源）。
+  loadLocale() {
+    var self = this
+    storage.get({
+      key: LOCALE_KEY,
+      success: function(v) { self.applyLang(LOCALES.indexOf(v) >= 0 ? v : "auto") },
+      fail: function() { self.applyLang("auto") }
+    })
+  },
+
+  applyLang(pref) {
+    var sysLang = "zh"
+    try {
+      var configuration = require("@system.configuration")
+      var loc = configuration.getLocale()
+      if (loc && loc.language) sysLang = String(loc.language)
+    } catch (e) {}
+    var lang = I18N.langFromPref(pref, sysLang)
+    this.t = I18N.getT(lang)
+    this.refreshLangFields()
+  },
+
+  // 按当前字典 + 当前数据状态，重算全部派生显示字段。
+  refreshLangFields() {
+    var e = this.t.edit
+    this.pageTitle = this.editId ? e.titleEdit : e.titleAdd
+    this.modeText = (this.mode === "up") ? e.modeUp : e.modeDown
+    this.calendarText = (this.calendar === "lunar") ? e.calLunar : e.calSolar
+    this.delLabel = this.delConfirm ? e.confirm : e.del
+    // 颜色名来自 countdown.COLORS 数据 → 按字典重建（不改模块数据，避免污染全局）
+    this.applyColor(this.colorIdx)
+    // daysText 含数字拼接 → 交给 refreshDate 用新字典重算
+    this.refreshDate()
+    // 错误提示是界面文案，按 errKey 重算（用户填的值不在此列）
+    this.errMsg = this.errKey ? (e[this.errKey] || "") : ""
+  },
+
   onInit() {
     var self = this
+    // 先取语言：后续 applyColor / refreshDate 都会用到 t，取到后统一重建派生字段
+    this.loadLocale()
     theme.getTheme(function(t, themeName) {
       self.theme = t
       self.isLight = false   // 本应用只有深色一套主题
@@ -215,27 +263,29 @@ export default {
     self.syncIdx()
     self.refreshDate()
 
-    // 编辑模式：读 id 后回填
+    // 编辑模式：读 id 后回填。pageTitle 由 refreshLangFields 按 editId + 字典算
     storage.get({
       key: EDIT_ID_KEY,
       success: function(data) {
         if (data) {
           self.editId = String(data)
-          self.pageTitle = "编辑"
+          self.refreshLangFields()
           self.loadItem(self.editId)
         } else {
           self.editId = ""
-          self.pageTitle = "添加"
+          self.refreshLangFields()
         }
       },
       fail: function() {
         self.editId = ""
-        self.pageTitle = "添加倒数日"
+        self.refreshLangFields()
       }
     })
   },
 
   onShow() {
+    // 从设置页返回要重读语言（onShow 不重读会导致切语言后本页仍显示旧文案）
+    this.loadLocale()
     // 从 cd-name 返回时回填；其它情况读不到值，保持原样
     this.drainName()
   },
@@ -248,6 +298,7 @@ export default {
         if (data !== null && data !== undefined) {
           self.title = String(data)
           self.errMsg = ""
+          self.errKey = ""
           self.refreshCanSave()
           // 立即清掉，避免下次进页误用上一次的结果
           storage.delete({ key: NAME_RESULT_KEY, success: function() {}, fail: function() {} })
@@ -261,8 +312,9 @@ export default {
   openInputPage() {
     var self = this
     var max = this.maxLen
-    storage.set({ key: "chinese_input_title", value: "输入名称", success: function() {} })
-    storage.set({ key: "chinese_input_placeholder", value: "输入名称（≤" + max + "字）", success: function() {} })
+    var e = this.t.edit
+    storage.set({ key: "chinese_input_title", value: e.namePh, success: function() {} })
+    storage.set({ key: "chinese_input_placeholder", value: e.namePhMax.replace("{n}", max), success: function() {} })
     storage.set({ key: "chinese_input_value", value: self.title, success: function() {} })
     storage.set({ key: "chinese_input_maxlen", value: max, success: function() {} })
     storage.set({ key: "chinese_input_return_key", value: NAME_RESULT_KEY, success: function() {
@@ -282,7 +334,7 @@ export default {
           // 老数据没有 enabled 字段一律视为「显示」，与 countdown.normalizeItem 同口径
           self.enabled = items[i].enabled !== false
           self.mode = (items[i].mode === "up") ? "up" : "down"
-          self.modeText = (self.mode === "up") ? "正计时" : "倒数"
+          self.modeText = (self.mode === "up") ? self.t.edit.modeUp : self.t.edit.modeDown
           self.applyDate(items[i].date)
           // 颜色：按 hex 反查调色板下标；旧数据无 color → 保持默认第一档
           var hex = countdown.normalizeColor(items[i].color)
@@ -295,7 +347,7 @@ export default {
           // 卡片上那行农历就悄悄没了（cal 被写成 solar）
           if (items[i].cal === "lunar") {
             self.calendar = "lunar"
-            self.calendarText = "农历"
+            self.calendarText = self.t.edit.calLunar
             self.buildMonthStrs()
             self.buildDayStrs()
             self.syncIdx()
@@ -476,7 +528,7 @@ export default {
   // 后者在闰月边界（该年无闰月、29↔30 天）会来回抖动
   toggleMode() {
     this.mode = (this.mode === "up") ? "down" : "up"
-    this.modeText = (this.mode === "up") ? "正计时" : "倒数"
+    this.modeText = (this.mode === "up") ? this.t.edit.modeUp : this.t.edit.modeDown
     this.refreshDate()
   },
 
@@ -489,7 +541,7 @@ export default {
         this.dayNum = s.d
       }
       this.calendar = "solar"
-      this.calendarText = "公历"
+      this.calendarText = this.t.edit.calSolar
     } else {
       var l = lunar.fromSolar(this.yearNum, this.monthNum, this.dayNum)
       if (l) {
@@ -499,7 +551,7 @@ export default {
         this.leapFlag = l.isLeap
       }
       this.calendar = "lunar"
-      this.calendarText = "农历"
+      this.calendarText = this.t.edit.calLunar
     }
     this.buildMonthStrs()
     this.buildDayStrs()
@@ -528,19 +580,20 @@ export default {
       this.previewLeft = this.dateStr
     }
     var d = countdown.computeItem(this.dateStr)
+    var e = this.t.edit
     if (d === 0) {
-      this.daysText = "就是今天"
+      this.daysText = e.dayToday
       this.daysTextColor = "#ff7a45"
     } else if (this.mode === "up") {
       // 正计时：起点可以选未来（提前建「开学第几天」），那种情况按 0 处理不显示负数
       var up = Math.abs(d)
-      this.daysText = "已经 " + up + " 天"
+      this.daysText = e.dayUp.replace("{n}", up)
       this.daysTextColor = this.theme.accent
     } else if (d > 0) {
-      this.daysText = "还有 " + d + " 天"
+      this.daysText = e.dayLeft.replace("{n}", d)
       this.daysTextColor = this.theme.accent
     } else {
-      this.daysText = "已过 " + (-d) + " 天"
+      this.daysText = e.dayAgo.replace("{n}", -d)
       this.daysTextColor = this.theme.deleteText
     }
     this.refreshCanSave()
@@ -553,7 +606,10 @@ export default {
     var arr = countdown.COLORS
     if (idx < 0 || idx >= arr.length) idx = 0
     this.colorIdx = idx
-    this.colorName = arr[idx].name
+    // 颜色名来自数据 → 按字典重建（id 映射到词条，不改 countdown.COLORS 模块数据）
+    var nameKeys = { blue: "colorBlue", mint: "colorMint", amber: "colorAmber", rose: "colorRose", violet: "colorViolet", gold: "colorGold" }
+    var e = this.t && this.t.edit
+    this.colorName = (e && nameKeys[arr[idx].id]) ? e[nameKeys[arr[idx].id]] : arr[idx].name
     this.colorNameColor = countdown.adaptColor(arr[idx].hex, this.isLight)
     this.refreshColorCells()
   },
@@ -590,14 +646,18 @@ export default {
     var self = this
     var name = (this.title || "").replace(/^\s+|\s+$/g, "")
     if (!name) {
-      this.errMsg = "请先输入名称"
+      this.errKey = "errNoName"
+      this.errMsg = this.t.edit.errNoName
       return
     }
     // 农历真源若落在表范围外（1900-2099）toSolarStr 会返回空串，不能落盘
     if (!this.dateStr) {
-      this.errMsg = "日期超出可换算范围"
+      this.errKey = "errDateRange"
+      this.errMsg = this.t.edit.errDateRange
       return
     }
+    this.errKey = ""
+    this.errMsg = ""
     countdown.load(function(res) {
       var items = res.items || []
       // 落盘三件套：date 永远是公历；cal/lunarText 只决定卡片上多不多一行农历；

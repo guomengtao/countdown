@@ -124,7 +124,42 @@ const ROWS = [
   // 工具行：两端 space-between，左「排序」右「版式」，双列同行按左右合计互借额度。
   // 中文 按时间(4.0P)+列表(2.0P)=6.0P；英文 Date(2.2P)+List(2.2P)=4.4P，达标。
   ['首页工具行.排序', ['message.home.sortRecent', 'message.home.layoutList']],
-  ['首页工具行.版式', ['message.home.sortName', 'message.home.layoutHero']]
+  ['首页工具行.版式', ['message.home.sortName', 'message.home.layoutHero']],
+
+  // ---- 添加/编辑页 cd-edit（2026-11-27 接入）----
+  // 页头 .hd-t 28px，可用宽约 134px（168 内容区 − 22 返回图标 − 间距）⇒ 中文 5P「添加倒数日」接近用满，给 1.0P。
+  ['添加页头.新增', ['message.edit.titleAdd'], 1.0],
+  ['添加页头.编辑', ['message.edit.titleEdit'], 1.0],
+  // 字段标签 .field-label 24px：名称/模式/日期/颜色独占左列(可用 168px=7P)，
+  // 「首页显示」与开关同处 .switch-row 双列 ⇒ 宽裕只给 1.0P，其余独占行给 1.0P 足够（Color 2.75P<3P）。
+  ['添加字段.名称', ['message.edit.name'], 1.0],
+  ['添加字段.模式', ['message.edit.mode'], 1.0],
+  ['添加字段.日期', ['message.edit.date'], 1.0],
+  ['添加字段.颜色', ['message.edit.color'], 1.0],
+  ['添加字段.显示', ['message.edit.showHome'], 1.0],
+  // 96px 定宽胶囊 .cal-toggle @24px ⇒ 总容量 4.0P。二选一互斥，逐词校验（不能相加虚增基线）。
+  // 中文「正计时」3P / 英文 Since 2.75P / 日文 経過 2.0P；Solar/Lunar 2.75P 均 <4P。
+  ['添加胶囊.倒数', ['message.edit.modeDown'], 1.0],
+  ['添加胶囊.正计时', ['message.edit.modeUp'], 1.0],
+  ['添加胶囊.公历', ['message.edit.calSolar'], 1.0],
+  ['添加胶囊.农历', ['message.edit.calLunar'], 1.0],
+  // 56px 定宽单位 .picker-unit @24px ⇒ 总容量 2.33P；中文 1P，英文 Yr/Mo/Day 均 ≤2.33P。
+  ['添加单位.年', ['message.edit.y'], 1.3],
+  ['添加单位.月', ['message.edit.m'], 1.3],
+  ['添加单位.日', ['message.edit.d'], 1.3],
+  // 80px 定宽按钮 @24px ⇒ 总容量 3.33P；中文「保存/删除/确认」2P，二选一逐词校验。
+  ['添加按钮.保存', ['message.edit.save'], 1.3],
+  ['添加按钮.删除', ['message.edit.del'], 1.3],
+  ['添加按钮.确认', ['message.edit.confirm'], 1.3],
+  // 动态天数：整行 .date-days 168px @24px ⇒ 7P；中文「还有 365 天」≈5P，给 2.0P。
+  ['添加天数.今天', ['message.edit.dayToday'], 2.0],
+  ['添加天数.基准', ['message.edit.dayLeft'], 2.0],
+  // 错误提示：独占一行 @24px，给 1.0P（英文 Enter a name first ≈5.5P < 7P）。
+  ['添加错误.空名', ['message.edit.errNoName'], 1.0],
+  ['添加错误.范围', ['message.edit.errDateRange'], 1.0],
+  // 颜色名 .color-name 24px 独占，中文 2P，给 1.0P（英文 Ocean 2.2P / Violet 3.3P 需逐词看）。
+  ['添加颜色名.海蓝', ['message.edit.colorBlue'], 1.4],
+  ['添加颜色名.紫罗', ['message.edit.colorViolet'], 1.4]
 ]
 
 if (!fs.existsSync(path.join(I18N_DIR, 'defaults.json'))) {
