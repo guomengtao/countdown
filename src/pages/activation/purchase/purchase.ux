@@ -25,8 +25,8 @@
 <script>
 import router from '@system.router'
 import storage from '@system.storage'
-import theme from '../../data/theme.js'
-const I18N = require('../../common/i18n.js')
+import theme from '../../../data/theme.js'
+const I18N = require('../../../common/i18n.js')
 
 // 产品ID 03 · Ev倒数日 高级版（详见 ev/app-auth/docs/高级版购买链接与产品ID映射.md）
 const PURCHASE_URL = 'https://ifdian.net/item/247ad134026a11f2b33d525400c8052f'
@@ -84,7 +84,7 @@ export default {
 </script>
 
 <style>
-@import '../../common/header.css';
+@import '../../../common/header.css';
 
 .page {
   flex-direction: column;
