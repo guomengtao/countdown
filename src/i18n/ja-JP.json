@@ -14,7 +14,12 @@
       "clearConfirm": "消去確認",
       "premium": "有料版",
       "backup": "保管",
-      "donate": "支援"
+      "donate": "支援",
+      "grpPerson": "個人",
+      "grpData": "データ",
+      "grpAbout": "情報",
+      "exitApp": "アプリ終了",
+      "exitConfirm": "もう一度押す"
     },
     "theme": {
       "classic": "ダーク",
@@ -142,6 +147,12 @@
       "afd": "Afdian",
       "tip": "QRで支援",
       "thanks": "ありがとう"
+    },
+    "activation": {
+      "title": "プレミアム",
+      "statusHint": "現在：標準版",
+      "buyTitle": "コード購入",
+      "buySub": "スマホで支払う"
     }
   }
 }

@@ -1,94 +1,70 @@
-<!-- 设置页（2026-11-02 v0.0.120 新建）
-     入口：首页「设置」按钮（屏幕坐标 155,428）。手势上滑会触发手环应用切换，别用。
-     定位：功能索引页，将来新功能都往这里挂。
-     页头与 pill、nickname 两页同构（160×48 居中胶囊），不要各写一套。
-     字号只走 ev-six 四档：44 / 30 / 28 / 24
-     2026-11-14 多语言试点：静态文案走 $t，词表见 src/i18n/，长度规则见总纲 §3.21 第 9 条。
-
-     2026-11-14 装机实测后的版式纠正（evtask-D-guomengtao-261114-kpkmaw）：
-     「主题」行原来是「主题」标签 + 主题名双列，.item 内容宽仅 142px@24px = 4.44P，
-     而中文「主题+经典黑」=5.00P、「主题+墨绿护眼」=6.00P，英文 Theme+Violet=6.05P，
-     双列根本放不下——这是页面自身违反 ev-six，不是翻译问题。
-     按用户裁定：先纠正版式再谈翻译。改为单值行（只显示当前主题名），
-     中文 4P / 英文 3.3P 均进线；禁止靠缩字号或截断来硬塞。
-     屏高核算：6 项 × 54 = 324，+ 页头 60 + margin 12 + 版号 36 = 432 < 490，仍不出滚动条。 -->
+<!-- 设置页
+     2026-12-28 改版：结构与视觉骨架对齐 Ev课程表 settings.ux
+     （common/header.css 的 .hdr 胶囊页头 → 分组卡片 .group/.group-title → 行 .row/.info-row → 页脚版本号+退出按钮）。
+     功能与文案沿用倒数日自有：主题 / 昵称 / 语言 / 备份 / 清空数据 / 高级版 / 打赏 / 诊断。
+     字号只走 ev-six 四档：44 / 30 / 28 / 24 -->
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
-    <div class="top">
-      <div class="hd" onclick="goBack" style="background-color: {{ theme.cardLight }}">
-        <image class="hd-ic" src="/common/icons/chevron-left-light.png"></image>
-        <text class="hd-t" style="color: {{ theme.text }}">{{ t.settings.title }}</text>
-      </div>
-    </div>
+    <scroll class="settings-scroll" scroll-y="{{true}}">
+      <div class="page-body">
+        <div class="hdr">
+          <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+            <image class="hdr-pill-ic" src="/common/icons/chevron-left-{{ iconTheme }}.png"></image>
+            <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ t.settings.title }}</text>
+          </div>
+        </div>
 
-    <!-- 2026-12-28 增加「高级版」入口后共 7 项，接近 192×490 可视上限，改 scroll 容器
-         （flex:1 + flex-direction:column，参照 theme.ux，禁止写死 height 否则 Vela 滚动崩）。 -->
-    <scroll class="list" scroll-y="{{true}}">
-      <!-- 主题：双行紧凑卡（2026-11-15 第二次调整）。
-           第一版去掉「主题」标签腾宽度 —— 用户反馈「这行只有值没有标题，看不出是干什么的」。
-           补回标签为什么不能走双列：.item 内容宽仅 142px，24px 下容量约 5.9 汉字，
-           「主题」2 + 「暗紫魅影」4 = 144px 已超，日语「テーマ」3 + 4 字 = 168px 更超。
-           ev-six 不许缩字号/截断，所以只改架构：标签与值上下两行，宽度需求从 168px 降到 96px，
-           所有语言都有 40% 余量；行高 56px 略高于其它行的 48px，正好强调「这是当前外观」。 -->
-      <div class="item item-stack" style="background-color: {{ theme.card }}" onclick="goTheme">
-        <text class="it-lab" style="color: {{ theme.textSecondary }}">{{ t.settings.theme }}</text>
-        <!-- 2026-11-15：11 条 $t 字面量分支合并成一条。主题名由 loadTheme 在脚本里查字典后
-             作为 themeName 字符串下发，模板侧不再拼 key（动态 key 会崩，pit-20261115-190）。 -->
-        <text class="it-val" style="color: {{ theme.text }}">{{ themeName }}</text>
-      </div>
-      <div class="item" style="background-color: {{ theme.card }}" onclick="goNick">
-        <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.nickname }}</text>
-        <text class="it-v" style="color: {{ theme.textSecondary }}" if="{{ nick }}">{{ nick }}</text>
-        <text class="it-v" style="color: {{ theme.textSecondary }}" if="{{ !nick }}">{{ t.settings.unset }}</text>
-      </div>
-      <!-- 语言：点一下按 自动 → 中文 → EN → 自动 循环。
-           存完整 locale 字符串（不是布尔），将来加日语只需扩 LOCALES 数组，
-           不需要改页面结构——见根仓 docs/手环多语言资源结构与日语扩展规划-20261114.md。
-           值的可读文案固定为 Auto / 中文 / EN（三种界面语言下都不超 4.44P）。 -->
-      <div class="item" style="background-color: {{ theme.card }}" onclick="cycleLocale">
-        <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.language }}</text>
-        <text class="it-v" style="color: {{ theme.textSecondary }}">{{ localeLabel }}</text>
-      </div>
-      <!-- 2026-11-02 发布前清理：删掉「科目」与「手势」两项。
-           它们是从课程表项目带过来的遗留入口——「科目」跳 pages/pill（键盘宿主测试页）、
-           「手势」跳 pages/index（701 行旧首页，根节点自绘 touch，正是会闪退的写法）。
-           倒数日没有「科目」概念，手势也不该把用户丢进一个旧页面，两项一并下掉。 -->
-      <div class="item" style="background-color: {{ theme.card }}" onclick="goActivation">
-        <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.premium }}</text>
-        <text class="it-v" style="color: {{ theme.accent }}">{{ t.settings.open }}</text>
-      </div>
-      <div class="item" style="background-color: {{ theme.card }}" onclick="goBackup">
-        <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.backup }}</text>
-        <text class="it-v" style="color: {{ theme.textSecondary }}">{{ t.settings.open }}</text>
-      </div>
-      <div class="item" style="background-color: {{ theme.card }}" onclick="goDonate">
-        <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.donate }}</text>
-        <text class="it-v" style="color: {{ theme.textSecondary }}">{{ t.settings.open }}</text>
-      </div>
-      <div class="item" style="background-color: {{ theme.card }}" onclick="goDiag">
-        <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.diag }}</text>
-        <text class="it-v" style="color: {{ theme.textSecondary }}">{{ t.settings.open }}</text>
-      </div>
-      <div class="item" style="background-color: {{ theme.card }}" onclick="quitApp">
-        <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.exit }}</text>
-        <text class="it-v" style="color: {{ theme.textSecondary }}">{{ t.settings.close }}</text>
-      </div>
+        <!-- 个人 -->
+        <div class="group" style="background-color: {{ theme.card }}">
+          <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.settings.grpPerson }}</text>
+          <div class="row info-row" onclick="goTheme">
+            <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.settings.theme }}</text>
+            <text class="info-value" style="color: {{ theme.text }}">{{ themeName }}</text>
+          </div>
+          <div class="row info-row" onclick="goNick">
+            <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.settings.nickname }}</text>
+            <text class="info-value" style="color: {{ nick ? theme.text : theme.textMuted }}">{{ nick ? nick : t.settings.unset }}</text>
+          </div>
+          <div class="row info-row" onclick="cycleLocale">
+            <text class="info-label" style="color: {{ theme.textSecondary }}">{{ t.settings.language }}</text>
+            <text class="info-value" style="color: {{ theme.text }}">{{ localeLabel }}</text>
+          </div>
+        </div>
 
-      <!-- 清空数据放最后一项（2026-11-02 用户要求）：
-           危险操作脱离了视线最高处（原来排第 2，紧跟主题之后），
-           也符合「越靠下越不可逆」的列表惯例。仍带 3 秒二次确认。
-           2026-11-14：原来的三元 + 中文硬编码改成两个 if + $t，避免模板里同时出现表达式与翻译调用。 -->
-      <div class="item" style="background-color: {{ theme.card }}" onclick="clearAll">
-        <text class="it-k" if="{{ clearConfirm }}" style="color: {{ theme.deleteText }}">{{ t.settings.clearConfirm }}</text>
-        <text class="it-k" if="{{ !clearConfirm }}" style="color: {{ theme.text }}">{{ t.settings.clear }}</text>
+        <!-- 数据 -->
+        <div class="group" style="background-color: {{ theme.card }}">
+          <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.settings.grpData }}</text>
+          <div class="row" onclick="goBackup">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.settings.backup }}</text>
+          </div>
+          <div class="row" onclick="clearAll">
+            <text class="row-label" style="color: {{ theme.deleteText }}">{{ clearConfirm ? t.settings.clearConfirm : t.settings.clear }}</text>
+          </div>
+        </div>
+
+        <!-- 关于 -->
+        <div class="group" style="background-color: {{ theme.card }}">
+          <text class="group-title" style="color: {{ theme.textSecondary }}">{{ t.settings.grpAbout }}</text>
+          <div class="row" onclick="goActivation">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.settings.premium }}</text>
+          </div>
+          <div class="row" onclick="goDonate">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.settings.donate }}</text>
+          </div>
+          <div class="row" onclick="goDiag">
+            <text class="row-label" style="color: {{ theme.text }}">{{ t.settings.diag }}</text>
+          </div>
+        </div>
+
+        <div class="settings-footer">
+          <text class="version-text" style="color: {{ theme.textMuted }}">v{{ ver }} ({{ verCode }})</text>
+          <input class="exit-app-btn" type="button"
+                 value="{{ exitConfirm ? t.settings.exitConfirm : t.settings.exitApp }}"
+                 onclick="quitApp"
+                 style="background-color: {{ theme.card }}; color: {{ exitConfirm ? theme.deleteText : theme.text }}" />
+        </div>
       </div>
     </scroll>
-
-    <!-- 版本号：用户反馈「太模糊」。字号受 ev-six 四档约束不能动（24px 已是最小档），
-         所以只提两件事：① 颜色从 textMuted 提到 textSecondary（对比度上一档）；
-         ② 补构建号，方便判断「是否已更新到对方说的那一版」。
-         标点只用半角括号——ev-six 禁止 → 与 ·（各白吃 0.6~1.1 字位）。 -->
-    <text class="ver" style="color: {{ theme.textSecondary }}">v{{ ver }} ({{ verCode }})</text>
   </div>
 </template>
 
@@ -101,18 +77,13 @@ import countdown from '../../data/countdown.js'
 const probe = require('../../common/probe.js')
 const I18N = require('../../common/i18n.js')
 
-/* 「清空数据」的三秒确认窗口用**模块级变量**记，不用 this / data。
- *
- * 依据（2026-11-03 探针实测）：两次相隔 0.7s 的点击都进了「第一次」分支
- * （日志 c1-entry → c3-armed 重复两轮）——this 上的写入不跨事件保留；
- * 改模块级变量后同样两轮都进 arm 分支，说明模块上下文也不跨事件共享。
- * 因此确认标记只能落 storage：它是这里唯一跨事件可靠共享的介质。 */
+/* 清空数据 / 退出应用的三秒确认窗口一律落 storage：
+   本机实测页面 this 与模块变量均不可靠地跨事件保留（2026-11-03 探针）。 */
 const ARM_KEY = 'cd_clear_arm'
+const EXIT_KEY = 'cd_exit_arm'
 let armTimer = null
+let exitTimer = null
 
-/* 语言：与 app.ux 共用同一个 storage key，改动必须两边同步。
- * 存完整 locale 字符串（auto / zh-CN / en），不用布尔「是否英文」——
- * 加日语、繁体时只扩数组，不改调用方，避免返工。 */
 const LOCALE_KEY = 'cd_locale'
 const LOCALES = ['auto', 'zh-CN', 'en', 'ja-JP']
 
@@ -122,13 +93,13 @@ export default {
     verCode: '',
     nick: '',
     themeKey: 'classic',
+    iconTheme: 'dark',
     clearConfirm: false,
+    exitConfirm: false,
     theme: {},
     locale: 'auto',
     localeLabel: 'Auto',
-    // 自建词表：模板只用 t.settings.xxx 取字面量属性，不拼 key
     t: I18N.getT('zh'),
-    // 主题名在脚本里查好后下发，模板单值渲染（替代原 11 条 if 分支）
     themeName: ''
   },
 
@@ -136,7 +107,6 @@ export default {
     try {
       const info = app.getInfo()
       if (info && info.versionName) this.ver = info.versionName
-      // 构建号：同一 versionName 可能对应多次打包，用户报问题时靠它定位具体包
       if (info && info.versionCode !== undefined) this.verCode = info.versionCode
     } catch (e) {}
     this.loadTheme()
@@ -145,7 +115,6 @@ export default {
   },
 
   onShow() {
-    // 从主题页返回要重读：否则条目上还显示旧主题名
     this.loadTheme()
     this.loadAll()
   },
@@ -184,13 +153,11 @@ export default {
 
   loadTheme() {
     const self = this
-    // theme.getTheme 回调第二参数就是主题 key（如 classic）。
-    // 2026-11-15 改自建 t：主题名在**脚本**里从自造字典查（I18N.DICT[lang].theme[key]），
-    // 不再依赖 this.$t（脚本作用域取不到词条，pit-20261115-190），也不用模板拼 key。
     theme.getTheme(function (t, key) {
       self.theme = t
       const k = key || 'classic'
       self.themeKey = k
+      self.iconTheme = (k === 'light' || k === 'warm') ? 'light' : 'dark'
       const names = self.t && self.t.theme
       self.themeName = (names && names[k]) || t.name || k
     })
@@ -209,7 +176,6 @@ export default {
     })
   },
 
-  // 值的可读文案：三种界面语言下都用同一组短标识，避免「English」这种 7 字母值超宽。
   labelOf(v) {
     if (v === 'zh-CN') return '中文'
     if (v === 'en') return 'EN'
@@ -235,8 +201,6 @@ export default {
     })
   },
 
-  // 自建 t 的落地点：算出目标语言 → 换字典 → 主题名重算。
-  // 只改 data，模板自动重算，**不需要** router.replace 重建页面。
   applyLang(pref) {
     let sysLang = 'zh'
     try {
@@ -256,13 +220,9 @@ export default {
     const prev = this.locale
     const i = LOCALES.indexOf(prev)
     const next = LOCALES[(i + 1) % LOCALES.length]
-    // 立即换文案，保证点击回执的即时性（不等落盘回调）。
     this.locale = next
     this.localeLabel = this.labelOf(next)
     this.applyLang(next)
-    // 落盘必须带回调：无回调的 set 在部分快应用实现上不保证写入被调度，
-    // 会出现「设置页显示已切到 EN、其它页读到旧值仍是中文」的假成功。
-    // 写入失败时回退显示，不让用户停留在一个没生效的假状态。
     storage.set({
       key: LOCALE_KEY,
       value: next,
@@ -278,40 +238,12 @@ export default {
     })
   },
 
-  applyLocale(v) {
-    try {
-      const configuration = require('@system.configuration')
-      const before = this.langOf(configuration.getLocale())
-      if (v === 'auto') {
-        const sys = configuration.getLocale()
-        if (sys && sys.language) {
-          configuration.setLocale({ language: sys.language, countryOrRegion: sys.countryOrRegion || '' })
-        }
-      } else {
-        const parts = v.split('-')
-        configuration.setLocale({ language: parts[0], countryOrRegion: parts[1] || '' })
-      }
-      // 静默 no-op 不抛异常：只有前后对比才能判读（pit-20261115-189 / -191）
-      const after = this.langOf(configuration.getLocale())
-      probe.mark('locale', 'tap', v + ' ' + before + '>' + after)
-    } catch (e) {
-      // 平台不开放 configuration 时降级：仍跟随系统语言，不影响其他功能。
-      probe.mark('locale', 'tap', v + ' throw ' + String(e && e.message ? e.message : e))
-    }
-  },
-
-  langOf(loc) {
-    if (!loc) return 'nil'
-    return [loc.language, loc.countryOrRegion].filter(function (x) { return !!x }).join('-') || 'nil'
-  },
-
   goBack() {
     router.back()
   },
   goTheme() {
     router.push({ uri: '/pages/theme' })
   },
-
   goNick() {
     router.push({ uri: '/pages/nickname' })
   },
@@ -327,104 +259,190 @@ export default {
   goDiag() {
     router.push({ uri: '/pages/diag' })
   },
+
+  /* 退出应用：与「清空数据」同一 3 秒二次确认口径（storage 记时，跨事件可靠） */
   quitApp() {
-    try {
-      app.terminate()
-    } catch (e) {}
+    const self = this
+    const now = Date.now()
+    function arm() {
+      storage.set({ key: EXIT_KEY, value: String(now) })
+      self.exitConfirm = true
+      if (exitTimer) clearTimeout(exitTimer)
+      exitTimer = setTimeout(function () {
+        self.exitConfirm = false
+        exitTimer = null
+      }, 3000)
+    }
+    storage.get({
+      key: EXIT_KEY,
+      success: function (v) {
+        const at = parseInt(v, 10) || 0
+        if (at && now - at < 3000) {
+          storage.delete({ key: EXIT_KEY })
+          try {
+            app.terminate()
+          } catch (e) {}
+          return
+        }
+        arm()
+      },
+      fail: function () {
+        arm()
+      }
+    })
   }
 }
 </script>
 
 <style>
-/* 字号只走 ev-six 四档：44 / 30 / 28 / 24（行高 60 / 40 / 38 / 34） */
+@import '../../common/header.css';
+
+/* 与 Ev课程表 settings.ux 同一骨架与尺寸预算（192px 宽：页面 padding 12，卡片内 8）。 */
 .page {
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-}
-
-.top {
-  height: 48px;
-  flex-shrink: 0;
-  margin-top: 12px;
-  justify-content: center;
-  align-items: center;
-}
-.hd {
-  width: 160px;
-  height: 48px;
-  border-radius: 24px;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-}
-.hd-ic {
-  width: 22px;
-  height: 22px;
-  margin-right: 4px;
-  object-fit: contain;
-}
-.hd-t {
-  font-size: 28px;
-  line-height: 38px;
-  lines: 1;
-}
-
-/* 条目行：宽 168 居中（192 屏左右各留 12）。
-   6 项 × 54 = 324，加页头 60 + margin 12 + 版号 36 = 432 < 490，192×490 屏不出滚动条。
-   演变：6 项 52/8 → 8 项 44/4 → 删冗余「倒数日」回到 7 项 48/6 → 主题改单值 + 加语言仍 6 项。
-   ⚠️ 再加到 8 项（432+54=486 擦边、含版号已溢出）就必须把 .list 换成 scroll 容器
-   （参照 theme.ux：scroll 要同时有 flex-direction:column 与确定高度）。 */
-.list {
-  flex: 1;
-  width: 168px;
-  margin-top: 12px;
-  flex-direction: column;
-}
-.item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
   width: 100%;
-  height: 48px;
-  margin-bottom: 6px;
-  padding-left: 14px;
-  padding-right: 12px;
+  height: 100%;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.settings-scroll {
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.page-body {
+  flex-direction: column;
+  width: 100%;
+  padding: 8px 12px 12px 12px;
+  box-sizing: border-box;
+}
+
+/* ---- 分组卡片 ---- */
+.group {
+  flex-direction: column;
+  width: 100%;
   border-radius: 14px;
+  padding: 10px 8px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+
+.group-title {
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 38px;
+  padding-left: 2px;
+  margin-bottom: 2px;
+  flex-shrink: 0;
+}
+
+.row {
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
+  width: 100%;
+  padding: 4px 0;
+  min-height: 46px;
+  box-sizing: border-box;
 }
-.it-k {
-  font-size: 24px;
-  line-height: 30px;
-  lines: 1;
+
+.row-label {
+  font-size: 28px;
+  line-height: 38px;
+  flex-shrink: 0;
 }
-/* 主题行专用：标签在上、值在下，左对齐（不参与 space-between）。
-   行高 26 + 26 = 52，加上下各 2px 内边距 = 56px 总高。 */
-.item-stack {
-  height: 56px;
+
+/* 信息行竖排：标签 24px 灰在上 / 值 28px 粗体在下（与课程表一致） */
+.info-row {
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  padding-top: 2px;
-  padding-bottom: 2px;
 }
-.it-lab {
+
+.info-label {
   font-size: 24px;
-  line-height: 26px;
-  lines: 1;
+  line-height: 34px;
+  flex-shrink: 0;
 }
-.it-val {
-  font-size: 24px;
-  line-height: 26px;
-  lines: 1;
+
+.info-value {
+  font-size: 28px;
+  line-height: 38px;
+  font-weight: bold;
+  width: 100%;
+  lines: 2;
 }
-.it-v {
-  font-size: 24px;
-  line-height: 30px;
-  lines: 1;
+
+/* ---- 页脚 ---- */
+.settings-footer {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
-.ver {
-  margin-top: 6px;
+
+.version-text {
   font-size: 24px;
-  line-height: 30px;
+  line-height: 34px;
+  text-align: center;
+  width: 100%;
+  padding: 2px 0 10px 0;
+}
+
+.exit-app-btn {
+  width: 100%;
+  height: 46px;
+  border-radius: 23px;
+  font-size: 28px;
+  text-align: center;
+  border-width: 0;
+  line-height: 46px;
+}
+
+@media screen and (shape: rect) {
+  .page-body {
+    padding: 0px 20px 16px 20px;
+  }
+
+  .row-label {
+    font-size: 30px;
+    line-height: 40px;
+  }
+
+  .group-title {
+    font-size: 30px;
+    line-height: 40px;
+  }
+
+  .info-value {
+    font-size: 30px;
+    line-height: 40px;
+  }
+}
+
+@media screen and (shape: circle) {
+  .page-body {
+    padding: 56px 40px 32px 40px;
+  }
+
+  .row-label {
+    font-size: 30px;
+    line-height: 40px;
+  }
+
+  .group-title {
+    font-size: 30px;
+    line-height: 40px;
+  }
+
+  .info-value {
+    font-size: 30px;
+    line-height: 40px;
+  }
 }
 </style>

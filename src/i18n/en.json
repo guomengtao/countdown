@@ -14,7 +14,12 @@
       "clearConfirm": "Confirm",
       "premium": "Pro",
       "backup": "Backup",
-      "donate": "Donate"
+      "donate": "Donate",
+      "grpPerson": "Personal",
+      "grpData": "Data",
+      "grpAbout": "About",
+      "exitApp": "Exit App",
+      "exitConfirm": "Tap to Exit"
     },
     "theme": {
       "classic": "Dark",
@@ -142,6 +147,12 @@
       "afd": "Afdian",
       "tip": "Scan to donate",
       "thanks": "Thank you"
+    },
+    "activation": {
+      "title": "Premium",
+      "statusHint": "Current: Standard",
+      "buyTitle": "Buy Code",
+      "buySub": "Scan to pay"
     }
   }
 }

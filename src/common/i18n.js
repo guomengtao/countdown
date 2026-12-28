@@ -24,7 +24,12 @@ const DICT = {
       clearConfirm: '确认清空',
       premium: '高级版',
       backup: '备份',
-      donate: '打赏'
+      donate: '打赏',
+      grpPerson: '个人',
+      grpData: '数据',
+      grpAbout: '关于',
+      exitApp: '退出应用',
+      exitConfirm: '再点退出'
     },
     theme: {
       classic: '经典黑',
@@ -152,6 +157,12 @@ const DICT = {
       afd: '爱发电',
       tip: '手机扫码打赏',
       thanks: '谢谢支持'
+    },
+    activation: {
+      title: '高级版',
+      statusHint: '当前：标准版',
+      buyTitle: '购买兑换码',
+      buySub: '手机扫码付'
     }
   },
   en: {
@@ -169,7 +180,12 @@ const DICT = {
       clearConfirm: 'Confirm',
       premium: 'Pro',
       backup: 'Backup',
-      donate: 'Donate'
+      donate: 'Donate',
+      grpPerson: 'Personal',
+      grpData: 'Data',
+      grpAbout: 'About',
+      exitApp: 'Exit App',
+      exitConfirm: 'Tap to Exit'
     },
     theme: {
       classic: 'Dark',
@@ -297,6 +313,12 @@ const DICT = {
       afd: 'Afdian',
       tip: 'Scan to donate',
       thanks: 'Thank you'
+    },
+    activation: {
+      title: 'Premium',
+      statusHint: 'Current: Standard',
+      buyTitle: 'Buy Code',
+      buySub: 'Scan to pay'
     }
   },
   ja: {
@@ -314,7 +336,12 @@ const DICT = {
       clearConfirm: '消去確認',
       premium: '有料版',
       backup: '保管',
-      donate: '支援'
+      donate: '支援',
+      grpPerson: '個人',
+      grpData: 'データ',
+      grpAbout: '情報',
+      exitApp: 'アプリ終了',
+      exitConfirm: 'もう一度押す'
     },
     theme: {
       classic: 'ダーク',
@@ -442,6 +469,12 @@ const DICT = {
       afd: 'Afdian',
       tip: 'QRで支援',
       thanks: 'ありがとう'
+    },
+    activation: {
+      title: 'プレミアム',
+      statusHint: '現在：標準版',
+      buyTitle: 'コード購入',
+      buySub: 'スマホで支払う'
     }
   }
 }

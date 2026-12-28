@@ -14,7 +14,12 @@
       "clearConfirm": "确认清空",
       "premium": "高级版",
       "backup": "备份",
-      "donate": "打赏"
+      "donate": "打赏",
+      "grpPerson": "个人",
+      "grpData": "数据",
+      "grpAbout": "关于",
+      "exitApp": "退出应用",
+      "exitConfirm": "再点退出"
     },
     "theme": {
       "classic": "经典黑",
@@ -142,6 +147,12 @@
       "afd": "爱发电",
       "tip": "手机扫码打赏",
       "thanks": "谢谢支持"
+    },
+    "activation": {
+      "title": "高级版",
+      "statusHint": "当前：标准版",
+      "buyTitle": "购买兑换码",
+      "buySub": "手机扫码付"
     }
   }
 }
