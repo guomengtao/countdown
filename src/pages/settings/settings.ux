@@ -21,7 +21,9 @@
       </div>
     </div>
 
-    <div class="list">
+    <!-- 2026-12-28 增加「高级版」入口后共 7 项，接近 192×490 可视上限，改 scroll 容器
+         （flex:1 + flex-direction:column，参照 theme.ux，禁止写死 height 否则 Vela 滚动崩）。 -->
+    <scroll class="list" scroll-y="{{true}}">
       <!-- 主题：双行紧凑卡（2026-11-15 第二次调整）。
            第一版去掉「主题」标签腾宽度 —— 用户反馈「这行只有值没有标题，看不出是干什么的」。
            补回标签为什么不能走双列：.item 内容宽仅 142px，24px 下容量约 5.9 汉字，
@@ -51,6 +53,10 @@
            它们是从课程表项目带过来的遗留入口——「科目」跳 pages/pill（键盘宿主测试页）、
            「手势」跳 pages/index（701 行旧首页，根节点自绘 touch，正是会闪退的写法）。
            倒数日没有「科目」概念，手势也不该把用户丢进一个旧页面，两项一并下掉。 -->
+      <div class="item" style="background-color: {{ theme.card }}" onclick="goActivation">
+        <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.premium }}</text>
+        <text class="it-v" style="color: {{ theme.accent }}">{{ t.settings.open }}</text>
+      </div>
       <div class="item" style="background-color: {{ theme.card }}" onclick="goDiag">
         <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.diag }}</text>
         <text class="it-v" style="color: {{ theme.textSecondary }}">{{ t.settings.open }}</text>
@@ -68,7 +74,7 @@
         <text class="it-k" if="{{ clearConfirm }}" style="color: {{ theme.deleteText }}">{{ t.settings.clearConfirm }}</text>
         <text class="it-k" if="{{ !clearConfirm }}" style="color: {{ theme.text }}">{{ t.settings.clear }}</text>
       </div>
-    </div>
+    </scroll>
 
     <!-- 版本号：用户反馈「太模糊」。字号受 ev-six 四档约束不能动（24px 已是最小档），
          所以只提两件事：① 颜色从 textMuted 提到 textSecondary（对比度上一档）；
@@ -301,6 +307,9 @@ export default {
   goNick() {
     router.push({ uri: '/pages/nickname' })
   },
+  goActivation() {
+    router.push({ uri: '/pages/activation' })
+  },
   goDiag() {
     router.push({ uri: '/pages/diag' })
   },
@@ -353,10 +362,10 @@ export default {
    ⚠️ 再加到 8 项（432+54=486 擦边、含版号已溢出）就必须把 .list 换成 scroll 容器
    （参照 theme.ux：scroll 要同时有 flex-direction:column 与确定高度）。 */
 .list {
+  flex: 1;
   width: 168px;
   margin-top: 12px;
   flex-direction: column;
-  flex-shrink: 0;
 }
 .item {
   width: 100%;

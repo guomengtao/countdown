@@ -21,7 +21,13 @@ const DICT = {
       exit: '退出',
       close: '关闭',
       clear: '清空数据',
-      clearConfirm: '确认清空'
+      clearConfirm: '确认清空',
+      premium: '高级版'
+    },
+    purchase: {
+      title: '购买高级版',
+      hint: '手机扫码购买高级版',
+      tip: '付款后按私信兑换码激活'
     },
     theme: {
       classic: '经典黑',
@@ -139,7 +145,13 @@ const DICT = {
       exit: 'Exit',
       close: 'Off',
       clear: 'Clear',
-      clearConfirm: 'Confirm'
+      clearConfirm: 'Confirm',
+      premium: 'Pro'
+    },
+    purchase: {
+      title: 'Get Pro',
+      hint: 'Scan to buy Pro',
+      tip: 'Redeem code by DM'
     },
     theme: {
       classic: 'Dark',
@@ -257,7 +269,13 @@ const DICT = {
       exit: '終了',
       close: 'オフ',
       clear: '全消去',
-      clearConfirm: '消去確認'
+      clearConfirm: '消去確認',
+      premium: '有料版'
+    },
+    purchase: {
+      title: '有料版購入',
+      hint: 'QRで有料版を購入',
+      tip: 'DMのコードで有効化'
     },
     theme: {
       classic: 'ダーク',

@@ -11,7 +11,8 @@
       "exit": "退出",
       "close": "关闭",
       "clear": "清空数据",
-      "clearConfirm": "确认清空"
+      "clearConfirm": "确认清空",
+      "premium": "高级版"
     },
     "theme": {
       "classic": "经典黑",
@@ -115,6 +116,11 @@
       "colorRose": "玫瑰",
       "colorViolet": "紫罗",
       "colorGold": "金黄"
+    },
+    "purchase": {
+      "title": "购买高级版",
+      "hint": "手机扫码购买高级版",
+      "tip": "付款后按私信兑换码激活"
     }
   }
 }

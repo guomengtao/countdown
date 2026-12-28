@@ -1,0 +1,155 @@
+<!-- Ev倒数日 高级版购买页（2026-12-28）
+     入口：设置页「高级版」行。
+     二维码指向本产品专属爱发电商品（产品ID 03），短直链利手环小屏扫码；
+     订单归属由 app-auth AFDIAN_PLAN_MAP[plan_id] → 03 识别，与其它产品互不串号。
+     字号只走 ev-six 四档：44 / 30 / 28 / 24。 -->
+<template>
+  <div class="page" style="background-color: {{ theme.bg }}">
+    <div class="top">
+      <div class="hd" onclick="goBack" style="background-color: {{ theme.cardLight }}">
+        <image class="hd-ic" src="/common/icons/chevron-left-light.png"></image>
+        <text class="hd-t" style="color: {{ theme.text }}">{{ t.purchase.title }}</text>
+      </div>
+    </div>
+
+    <scroll class="body" scroll-y="{{true}}">
+      <text class="hint" style="color: {{ theme.textSecondary }}">{{ t.purchase.hint }}</text>
+      <div class="qr-box" style="background-color: #ffffff">
+        <qrcode class="qr" value="{{ purchaseUrl }}" style="color: #000000; background-color: #ffffff;"></qrcode>
+      </div>
+      <text class="tip" style="color: {{ theme.textMuted }}">{{ t.purchase.tip }}</text>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+import storage from '@system.storage'
+import theme from '../../data/theme.js'
+const I18N = require('../../common/i18n.js')
+
+// 产品ID 03 · Ev倒数日 高级版（详见 ev/app-auth/docs/高级版购买链接与产品ID映射.md）
+const PURCHASE_URL = 'https://ifdian.net/item/247ad134026a11f2b33d525400c8052f'
+
+export default {
+  data: {
+    purchaseUrl: PURCHASE_URL,
+    theme: {},
+    t: I18N.getT('zh')
+  },
+
+  onInit() {
+    this.loadTheme()
+    this.applyLang()
+  },
+
+  onShow() {
+    this.loadTheme()
+    this.applyLang()
+  },
+
+  loadTheme() {
+    const self = this
+    theme.getTheme(function (t) {
+      self.theme = t
+    })
+  },
+
+  applyLang() {
+    const self = this
+    storage.get({
+      key: 'cd_locale',
+      success: function (v) {
+        let sysLang = ''
+        try {
+          const c = require('@system.configuration')
+          const loc = c.getLocale()
+          if (loc && loc.language) sysLang = String(loc.language)
+        } catch (e) {}
+        self.t = I18N.getT(I18N.langFromPref(v, sysLang))
+      },
+      fail: function () {
+        self.t = I18N.getT('zh')
+      }
+    })
+  },
+
+  goBack() {
+    router.back()
+  }
+}
+</script>
+
+<style>
+/* 字号只走 ev-six 四档：44 / 30 / 28 / 24 */
+.page {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+}
+
+.top {
+  height: 48px;
+  flex-shrink: 0;
+  margin-top: 12px;
+  justify-content: center;
+  align-items: center;
+}
+
+.hd {
+  width: 160px;
+  height: 48px;
+  border-radius: 24px;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+
+.hd-ic {
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  object-fit: contain;
+}
+
+.hd-t {
+  font-size: 28px;
+  line-height: 38px;
+  lines: 1;
+}
+
+.body {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  width: 168px;
+  margin-top: 18px;
+}
+
+.hint {
+  font-size: 24px;
+  line-height: 34px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.qr-box {
+  width: 168px;
+  height: 168px;
+  border-radius: 14px;
+  justify-content: center;
+  align-items: center;
+}
+
+.qr {
+  width: 152px;
+  height: 152px;
+}
+
+.tip {
+  font-size: 24px;
+  line-height: 34px;
+  text-align: center;
+  margin-top: 14px;
+}
+</style>

@@ -53,6 +53,9 @@
       "pages/settings": {
         "component": "settings"
       },
+      "pages/activation": {
+        "component": "activation"
+      },
       "pages/cd-edit": {
         "component": "cd-edit"
       },

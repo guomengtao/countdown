@@ -11,7 +11,8 @@
       "exit": "終了",
       "close": "オフ",
       "clear": "全消去",
-      "clearConfirm": "消去確認"
+      "clearConfirm": "消去確認",
+      "premium": "有料版"
     },
     "theme": {
       "classic": "ダーク",
@@ -115,6 +116,11 @@
       "colorRose": "桃",
       "colorViolet": "紫",
       "colorGold": "金"
+    },
+    "purchase": {
+      "title": "有料版購入",
+      "hint": "QRで有料版を購入",
+      "tip": "DMのコードで有効化"
     }
   }
 }

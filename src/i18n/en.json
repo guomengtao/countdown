@@ -11,7 +11,8 @@
       "exit": "Exit",
       "close": "Off",
       "clear": "Clear",
-      "clearConfirm": "Confirm"
+      "clearConfirm": "Confirm",
+      "premium": "Pro"
     },
     "theme": {
       "classic": "Dark",
@@ -115,6 +116,11 @@
       "colorRose": "Rose",
       "colorViolet": "Violet",
       "colorGold": "Gold"
+    },
+    "purchase": {
+      "title": "Get Pro",
+      "hint": "Scan to buy Pro",
+      "tip": "Redeem code by DM"
     }
   }
 }
