@@ -57,6 +57,14 @@
         <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.premium }}</text>
         <text class="it-v" style="color: {{ theme.accent }}">{{ t.settings.open }}</text>
       </div>
+      <div class="item" style="background-color: {{ theme.card }}" onclick="goBackup">
+        <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.backup }}</text>
+        <text class="it-v" style="color: {{ theme.textSecondary }}">{{ t.settings.open }}</text>
+      </div>
+      <div class="item" style="background-color: {{ theme.card }}" onclick="goDonate">
+        <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.donate }}</text>
+        <text class="it-v" style="color: {{ theme.textSecondary }}">{{ t.settings.open }}</text>
+      </div>
       <div class="item" style="background-color: {{ theme.card }}" onclick="goDiag">
         <text class="it-k" style="color: {{ theme.text }}">{{ t.settings.diag }}</text>
         <text class="it-v" style="color: {{ theme.textSecondary }}">{{ t.settings.open }}</text>
@@ -309,6 +317,12 @@ export default {
   },
   goActivation() {
     router.push({ uri: '/pages/activation' })
+  },
+  goBackup() {
+    router.push({ uri: '/pages/backup-restore' })
+  },
+  goDonate() {
+    router.push({ uri: '/pages/donate' })
   },
   goDiag() {
     router.push({ uri: '/pages/diag' })

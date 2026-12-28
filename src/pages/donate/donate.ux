@@ -1,0 +1,156 @@
+<!-- Ev倒数日 打赏支持页（2026-12-28）
+     入口：设置页「打赏」行；与 Ev工具箱打赏页同口径（微信 / 支付宝 / 爱发电）。
+     字号只走 ev-six 四档：44 / 30 / 28 / 24。 -->
+<template>
+  <div class="page" style="background-color: {{ theme.bg }}">
+    <div class="top">
+      <div class="hd" onclick="goBack" style="background-color: {{ theme.cardLight }}">
+        <image class="hd-ic" src="/common/icons/chevron-left-light.png"></image>
+        <text class="hd-t" style="color: {{ theme.text }}">{{ t.donate.title }}</text>
+      </div>
+    </div>
+
+    <scroll class="list" scroll-y="{{true}}">
+      <div for="{{ platforms }}" class="card" style="background-color: {{ theme.card }}">
+        <text class="nm" style="color: {{ $item.color }}">{{ $item.name }}</text>
+        <div class="qr-box" style="background-color: #ffffff">
+          <qrcode class="qr" value="{{ $item.url }}" style="color: #000000; background-color: #ffffff;"></qrcode>
+        </div>
+      </div>
+      <text class="tip" style="color: {{ theme.textSecondary }}">{{ t.donate.tip }}</text>
+      <text class="tip" style="color: {{ theme.textSecondary }}">{{ t.donate.thanks }}</text>
+    </scroll>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+import storage from '@system.storage'
+import theme from '../../data/theme.js'
+const I18N = require('../../common/i18n.js')
+
+const WECHAT_URL = 'wxp://f2f0i7FYfQ5xBhxQtXDwsQpkyGZLB7UsjrRjsrXn02Qx8NQHjn8WlZEnozT2BURX_JRy'
+const ALIPAY_URL = 'https://qr.alipay.com/fkx11582syvbdeymczggr3c'
+const AFDIAN_URL = 'https://ifdian.net/a/peipeijin/plan'
+
+function build(t) {
+  return [
+    { name: t.donate.wx, color: '#07C160', url: WECHAT_URL },
+    { name: t.donate.ali, color: '#1677FF', url: ALIPAY_URL },
+    { name: t.donate.afd, color: '#FF6B35', url: AFDIAN_URL }
+  ]
+}
+
+export default {
+  data: {
+    theme: {},
+    t: I18N.getT('zh'),
+    platforms: build(I18N.getT('zh'))
+  },
+
+  onInit() {
+    this.loadTheme()
+    this.applyLang('auto')
+  },
+
+  onShow() {
+    this.loadTheme()
+  },
+
+  loadTheme() {
+    const self = this
+    theme.getTheme(function (t) {
+      self.theme = t
+    })
+  },
+
+  applyLang(pref) {
+    const self = this
+    this.t = I18N.forPref(pref)
+    this.platforms = build(this.t)
+    storage.get({
+      key: 'cd_locale',
+      success: function (v) {
+        if (v && v !== pref) {
+          self.t = I18N.forPref(v)
+          self.platforms = build(self.t)
+        }
+      },
+      fail: function () {}
+    })
+  },
+
+  goBack() {
+    router.back()
+  }
+}
+</script>
+
+<style>
+.page {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+}
+.top {
+  height: 48px;
+  flex-shrink: 0;
+  margin-top: 12px;
+  justify-content: center;
+  align-items: center;
+}
+.hd {
+  width: 160px;
+  height: 48px;
+  border-radius: 24px;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+.hd-ic {
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  object-fit: contain;
+}
+.hd-t {
+  font-size: 30px;
+  line-height: 38px;
+  lines: 1;
+}
+.list {
+  flex: 1;
+  width: 192px;
+  flex-direction: column;
+  align-items: center;
+}
+.card {
+  width: 168px;
+  border-radius: 14px;
+  padding: 8px;
+  margin-bottom: 6px;
+  flex-direction: column;
+  align-items: center;
+}
+.nm {
+  font-size: 28px;
+  line-height: 32px;
+  lines: 1;
+  margin-bottom: 4px;
+}
+.qr-box {
+  width: 112px;
+  height: 112px;
+  justify-content: center;
+  align-items: center;
+}
+.qr {
+  width: 104px;
+  height: 104px;
+}
+.tip {
+  font-size: 24px;
+  line-height: 28px;
+  lines: 1;
+}
+</style>

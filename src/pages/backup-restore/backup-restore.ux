@@ -1,0 +1,336 @@
+<!-- Ev倒数日 数据备份/恢复页（2026-12-28）
+     入口：设置页「备份」行；高级版激活后可解锁的栏目之一。
+     数据键：countdownDays.v3 / cd_nick / cd_theme；备份列表落 cd_backups（最多 10 份）。
+     字号只走 ev-six 四档：44 / 30 / 28 / 24。 -->
+<template>
+  <div class="page" style="background-color: {{ theme.bg }}">
+    <div class="top">
+      <div class="hd" onclick="goBack" style="background-color: {{ theme.cardLight }}">
+        <image class="hd-ic" src="/common/icons/chevron-left-light.png"></image>
+        <text class="hd-t" style="color: {{ theme.text }}">{{ t.backup.title }}</text>
+      </div>
+    </div>
+
+    <text class="msg" if="{{ msg }}" style="color: {{ theme.accent }}">{{ msg }}</text>
+
+    <scroll class="list" scroll-y="{{true}}">
+      <text class="empty" if="{{ list.length === 0 }}" style="color: {{ theme.textMuted }}">{{ t.backup.empty }}</text>
+      <div for="{{ (idx, item) in list }}" class="card" style="background-color: {{ theme.card }}">
+        <text class="nm" style="color: {{ theme.text }}">{{ item.name }}</text>
+        <text class="meta" style="color: {{ theme.textSecondary }}">{{ item.info }}</text>
+        <div class="ops">
+          <div class="btn" onclick="restore($idx)" style="background-color: {{ theme.accent }}">
+            <text class="btn-t" style="color: #ffffff">{{ t.backup.restore }}</text>
+          </div>
+          <div class="btn" onclick="removeAt($idx)" style="background-color: {{ theme.cardLight }}">
+            <text class="btn-t" style="color: {{ theme.deleteText }}">{{ t.backup.del }}</text>
+          </div>
+        </div>
+      </div>
+    </scroll>
+
+    <div class="create" onclick="doBackup" style="background-color: {{ theme.accent }}">
+      <text class="create-t" style="color: #ffffff">{{ t.backup.new }}</text>
+    </div>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+import storage from '@system.storage'
+import theme from '../../data/theme.js'
+const I18N = require('../../common/i18n.js')
+
+const LIST_KEY = 'cd_backups'
+const MAX = 10
+const DATA_KEYS = ['countdownDays.v3', 'cd_nick', 'cd_theme']
+
+function parseList(v) {
+  try {
+    const a = JSON.parse(v || '[]')
+    return Array.isArray(a) ? a : []
+  } catch (e) {
+    return []
+  }
+}
+
+function pad(n) {
+  return n < 10 ? '0' + n : '' + n
+}
+
+function stamp() {
+  const d = new Date()
+  return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+}
+
+export default {
+  data: {
+    theme: {},
+    t: I18N.getT('zh'),
+    list: [],
+    msg: ''
+  },
+
+  onInit() {
+    this.loadTheme()
+    this.applyLang('auto')
+    this.refresh()
+  },
+
+  onShow() {
+    this.loadTheme()
+    this.refresh()
+  },
+
+  loadTheme() {
+    const self = this
+    theme.getTheme(function (t) {
+      self.theme = t
+    })
+  },
+
+  applyLang(pref) {
+    this.t = I18N.forPref(pref)
+    this.refresh()
+    const self = this
+    storage.get({
+      key: 'cd_locale',
+      success: function (v) {
+        if (v && v !== pref) {
+          self.t = I18N.forPref(v)
+          self.refresh()
+        }
+      },
+      fail: function () {}
+    })
+  },
+
+  refresh() {
+    const self = this
+    storage.get({
+      key: LIST_KEY,
+      success: function (v) {
+        const raw = parseList(v)
+        const out = []
+        for (let i = 0; i < raw.length; i++) {
+          const n = raw[i] && raw[i].keys ? Object.keys(raw[i].keys).length : 0
+          out.push({ name: (raw[i] && raw[i].name) || '', info: n + (self.t.backup.items) })
+        }
+        self.list = out
+      },
+      fail: function () {
+        self.list = []
+      }
+    })
+  },
+
+  doBackup() {
+    const self = this
+    const vals = {}
+    let left = DATA_KEYS.length
+    function step() {
+      left--
+      if (left > 0) return
+      storage.get({
+        key: LIST_KEY,
+        success: function (v) {
+          save(parseList(v))
+        },
+        fail: function () {
+          save([])
+        }
+      })
+    }
+    function save(arr) {
+      arr.unshift({ name: stamp(), keys: vals })
+      if (arr.length > MAX) arr = arr.slice(0, MAX)
+      storage.set({
+        key: LIST_KEY,
+        value: JSON.stringify(arr),
+        success: function () {
+          self.msg = self.t.backup.done
+          self.refresh()
+        },
+        fail: function () {}
+      })
+    }
+    for (let i = 0; i < DATA_KEYS.length; i++) {
+      storage.get({
+        key: DATA_KEYS[i],
+        success: function (v) {
+          vals[DATA_KEYS[i]] = v
+          step()
+        },
+        fail: function () {
+          step()
+        }
+      })
+    }
+  },
+
+  restore(idx) {
+    const self = this
+    storage.get({
+      key: LIST_KEY,
+      success: function (v) {
+        const arr = parseList(v)
+        const item = arr[idx]
+        if (!item || !item.keys) return
+        const keys = Object.keys(item.keys)
+        if (!keys.length) return
+        let left = keys.length
+        function fin() {
+          left--
+          if (left <= 0) {
+            self.msg = self.t.backup.restored
+            self.loadTheme()
+          }
+        }
+        for (let i = 0; i < keys.length; i++) {
+          storage.set({
+            key: keys[i],
+            value: item.keys[keys[i]],
+            success: function () {
+              fin()
+            },
+            fail: function () {
+              fin()
+            }
+          })
+        }
+      },
+      fail: function () {}
+    })
+  },
+
+  removeAt(idx) {
+    const self = this
+    storage.get({
+      key: LIST_KEY,
+      success: function (v) {
+        const arr = parseList(v)
+        arr.splice(idx, 1)
+        storage.set({
+          key: LIST_KEY,
+          value: JSON.stringify(arr),
+          success: function () {
+            self.msg = self.t.backup.delDone
+            self.refresh()
+          },
+          fail: function () {}
+        })
+      },
+      fail: function () {}
+    })
+  },
+
+  goBack() {
+    router.back()
+  }
+}
+</script>
+
+<style>
+.page {
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+}
+.top {
+  height: 48px;
+  flex-shrink: 0;
+  margin-top: 12px;
+  justify-content: center;
+  align-items: center;
+}
+.hd {
+  width: 160px;
+  height: 48px;
+  border-radius: 24px;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+}
+.hd-ic {
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  object-fit: contain;
+}
+.hd-t {
+  font-size: 30px;
+  line-height: 38px;
+  lines: 1;
+}
+.msg {
+  font-size: 24px;
+  line-height: 30px;
+  lines: 1;
+  margin-bottom: 4px;
+}
+.list {
+  flex: 1;
+  width: 192px;
+  flex-direction: column;
+  align-items: center;
+}
+.empty {
+  font-size: 24px;
+  line-height: 30px;
+  lines: 1;
+  margin-top: 24px;
+}
+.card {
+  width: 168px;
+  border-radius: 14px;
+  padding: 8px;
+  margin-bottom: 6px;
+  flex-direction: column;
+  align-items: center;
+}
+.nm {
+  font-size: 28px;
+  line-height: 32px;
+  lines: 1;
+}
+.meta {
+  font-size: 24px;
+  line-height: 28px;
+  lines: 1;
+}
+.ops {
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-top: 6px;
+}
+.btn {
+  width: 68px;
+  height: 32px;
+  border-radius: 16px;
+  margin-left: 4px;
+  margin-right: 4px;
+  justify-content: center;
+  align-items: center;
+}
+.btn-t {
+  font-size: 24px;
+  line-height: 28px;
+  lines: 1;
+}
+.create {
+  width: 168px;
+  height: 40px;
+  border-radius: 20px;
+  margin-top: 6px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+}
+.create-t {
+  font-size: 28px;
+  line-height: 32px;
+  lines: 1;
+}
+</style>

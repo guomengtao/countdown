@@ -22,12 +22,9 @@ const DICT = {
       close: '关闭',
       clear: '清空数据',
       clearConfirm: '确认清空',
-      premium: '高级版'
-    },
-    purchase: {
-      title: '购买高级版',
-      hint: '手机扫码购买高级版',
-      tip: '付款后按私信兑换码激活'
+      premium: '高级版',
+      backup: '备份',
+      donate: '打赏'
     },
     theme: {
       classic: '经典黑',
@@ -131,6 +128,30 @@ const DICT = {
       colorRose: '玫瑰',
       colorViolet: '紫罗',
       colorGold: '金黄'
+    },
+    purchase: {
+      title: '购买高级版',
+      hint: '手机扫码购买高级版',
+      tip: '付款后按私信兑换码激活'
+    },
+    backup: {
+      title: '数据备份',
+      new: '新建备份',
+      empty: '暂无备份',
+      items: '项数据',
+      restore: '恢复',
+      del: '删除',
+      done: '已备份',
+      restored: '已恢复',
+      delDone: '已删除'
+    },
+    donate: {
+      title: '打赏支持',
+      wx: '微信',
+      ali: '支付宝',
+      afd: '爱发电',
+      tip: '手机扫码打赏',
+      thanks: '谢谢支持'
     }
   },
   en: {
@@ -146,12 +167,9 @@ const DICT = {
       close: 'Off',
       clear: 'Clear',
       clearConfirm: 'Confirm',
-      premium: 'Pro'
-    },
-    purchase: {
-      title: 'Get Pro',
-      hint: 'Scan to buy Pro',
-      tip: 'Redeem code by DM'
+      premium: 'Pro',
+      backup: 'Backup',
+      donate: 'Donate'
     },
     theme: {
       classic: 'Dark',
@@ -255,6 +273,30 @@ const DICT = {
       colorRose: 'Rose',
       colorViolet: 'Violet',
       colorGold: 'Gold'
+    },
+    purchase: {
+      title: 'Get Pro',
+      hint: 'Scan to buy Pro',
+      tip: 'Redeem code by DM'
+    },
+    backup: {
+      title: 'Backup',
+      new: 'New backup',
+      empty: 'No backups',
+      items: ' items',
+      restore: 'Restore',
+      del: 'Delete',
+      done: 'Saved',
+      restored: 'Restored',
+      delDone: 'Deleted'
+    },
+    donate: {
+      title: 'Donate',
+      wx: 'WeChat',
+      ali: 'Alipay',
+      afd: 'Afdian',
+      tip: 'Scan to donate',
+      thanks: 'Thank you'
     }
   },
   ja: {
@@ -270,12 +312,9 @@ const DICT = {
       close: 'オフ',
       clear: '全消去',
       clearConfirm: '消去確認',
-      premium: '有料版'
-    },
-    purchase: {
-      title: '有料版購入',
-      hint: 'QRで有料版を購入',
-      tip: 'DMのコードで有効化'
+      premium: '有料版',
+      backup: '保管',
+      donate: '支援'
     },
     theme: {
       classic: 'ダーク',
@@ -379,6 +418,30 @@ const DICT = {
       colorRose: '桃',
       colorViolet: '紫',
       colorGold: '金'
+    },
+    purchase: {
+      title: '有料版購入',
+      hint: 'QRで有料版を購入',
+      tip: 'DMのコードで有効化'
+    },
+    backup: {
+      title: 'データ保管',
+      new: '新規保管',
+      empty: '保管なし',
+      items: '件',
+      restore: '復元',
+      del: '削除',
+      done: '保管済み',
+      restored: '復元済み',
+      delDone: '削除済み'
+    },
+    donate: {
+      title: '支援',
+      wx: 'WeChat',
+      ali: 'Alipay',
+      afd: 'Afdian',
+      tip: 'QRで支援',
+      thanks: 'ありがとう'
     }
   }
 }

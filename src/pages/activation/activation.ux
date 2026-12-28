@@ -30,10 +30,15 @@ const I18N = require('../../common/i18n.js')
 
 // 产品ID 03 · Ev倒数日 高级版（详见 ev/app-auth/docs/高级版购买链接与产品ID映射.md）
 const PURCHASE_URL = 'https://ifdian.net/item/247ad134026a11f2b33d525400c8052f'
+// app-auth 激活产品 ID（产品 03）与短跳转：发布闸门按此核验激活页归属
+const PRODUCT_ID = '03'
+const ACTIVATION_GO_URL = 'https://app-auth.gudq.com/go/ev-countdown'
 
 export default {
   data: {
     purchaseUrl: PURCHASE_URL,
+    productId: PRODUCT_ID,
+    activationGoUrl: ACTIVATION_GO_URL,
     theme: {},
     t: I18N.getT('zh')
   },

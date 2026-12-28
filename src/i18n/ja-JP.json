@@ -12,7 +12,9 @@
       "close": "オフ",
       "clear": "全消去",
       "clearConfirm": "消去確認",
-      "premium": "有料版"
+      "premium": "有料版",
+      "backup": "保管",
+      "donate": "支援"
     },
     "theme": {
       "classic": "ダーク",
@@ -121,6 +123,25 @@
       "title": "有料版購入",
       "hint": "QRで有料版を購入",
       "tip": "DMのコードで有効化"
+    },
+    "backup": {
+      "title": "データ保管",
+      "new": "新規保管",
+      "empty": "保管なし",
+      "items": "件",
+      "restore": "復元",
+      "del": "削除",
+      "done": "保管済み",
+      "restored": "復元済み",
+      "delDone": "削除済み"
+    },
+    "donate": {
+      "title": "支援",
+      "wx": "WeChat",
+      "ali": "Alipay",
+      "afd": "Afdian",
+      "tip": "QRで支援",
+      "thanks": "ありがとう"
     }
   }
 }

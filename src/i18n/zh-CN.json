@@ -12,7 +12,9 @@
       "close": "关闭",
       "clear": "清空数据",
       "clearConfirm": "确认清空",
-      "premium": "高级版"
+      "premium": "高级版",
+      "backup": "备份",
+      "donate": "打赏"
     },
     "theme": {
       "classic": "经典黑",
@@ -121,6 +123,25 @@
       "title": "购买高级版",
       "hint": "手机扫码购买高级版",
       "tip": "付款后按私信兑换码激活"
+    },
+    "backup": {
+      "title": "数据备份",
+      "new": "新建备份",
+      "empty": "暂无备份",
+      "items": "项数据",
+      "restore": "恢复",
+      "del": "删除",
+      "done": "已备份",
+      "restored": "已恢复",
+      "delDone": "已删除"
+    },
+    "donate": {
+      "title": "打赏支持",
+      "wx": "微信",
+      "ali": "支付宝",
+      "afd": "爱发电",
+      "tip": "手机扫码打赏",
+      "thanks": "谢谢支持"
     }
   }
 }
