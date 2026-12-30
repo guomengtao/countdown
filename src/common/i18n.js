@@ -158,6 +158,22 @@ const DICT = {
       tip: '手机扫码打赏',
       thanks: '谢谢支持'
     },
+    redeem: {
+      title: '兑换码',
+      idpre: '本机后四位',
+      need: '需要18位数字',
+      fmt: '兑换码格式无效',
+      prod: '这不是Ev倒数日的兑换码',
+      dev: '该码绑定其他设备',
+      used: '该码已在本机用过',
+      save: '保存失败请重试',
+      perm: '永久激活',
+      ok: '激活成功，有效期至',
+      online: '已联网核验',
+      netfail: '联网核验未通过',
+      offline: '未联网核验',
+      toast: '激活成功'
+    },
     activation: {
       title: '高级版',
       statusHint: '当前：标准版',
@@ -314,6 +330,22 @@ const DICT = {
       tip: 'Scan to donate',
       thanks: 'Thank you'
     },
+    redeem: {
+      title: 'Code',
+      idpre: 'ID last4',
+      need: '18 digits required',
+      fmt: 'Invalid code format',
+      prod: 'Wrong app code',
+      dev: 'Code bound to another device',
+      used: 'Code already used here',
+      save: 'Save failed, retry',
+      perm: 'Lifetime',
+      ok: 'Valid until',
+      online: 'Verified online',
+      netfail: 'Online check failed',
+      offline: 'Not verified online',
+      toast: 'Success'
+    },
     activation: {
       title: 'Premium',
       statusHint: 'Current: Standard',
@@ -469,6 +501,22 @@ const DICT = {
       afd: 'Afdian',
       tip: 'QRで支援',
       thanks: 'ありがとう'
+    },
+    redeem: {
+      title: 'コード',
+      idpre: '端末下4桁',
+      need: '18桁必要',
+      fmt: 'コード形式が無効',
+      prod: 'EvCountdownのコードではありません',
+      dev: '別端末に紐付け済み',
+      used: 'この端末で使用済み',
+      save: '保存失敗、再試行',
+      perm: '永久版',
+      ok: '有効期限',
+      online: 'オンライン確認済み',
+      netfail: 'オンライン確認失敗',
+      offline: 'オフライン確認なし',
+      toast: '有効化成功'
     },
     activation: {
       title: 'プレミアム',

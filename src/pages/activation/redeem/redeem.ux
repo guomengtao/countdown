@@ -1,0 +1,199 @@
+<!-- Ev倒数日 兑换码激活页（2026-12-30 新增）
+     18 位激活码（产品 03 + 设备后四位绑定），数字键盘输入；本地解密校验 → 落盘 → app-auth 联网对账。
+     字号只走 ev-six 四档：44 / 30 / 28 / 24。 -->
+<template>
+  <div class="page" style="background-color: {{ theme.bg }}">
+    <div class="hdr">
+      <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
+        <image class="hdr-pill-ic" src="/common/icons/chevron-left-{{ iconTheme }}.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ t.title }}</text>
+      </div>
+    </div>
+
+    <text class="show" style="color: {{ theme.text }}">{{ codeText }}</text>
+    <text class="idline" style="color: {{ theme.textMuted }}">{{ t.idpre }}：{{ deviceLast4 }}</text>
+    <text class="msg" style="color: {{ msgColor }}">{{ message }}</text>
+
+    <div class="keys">
+      <div class="key" for="{{ (i, k) in keys }}" onclick="onKey(k)" style="background-color: {{ theme.cardLight }}">
+        <text class="key-t" style="color: {{ theme.text }}">{{ k === 'del' ? '⌫' : (k === 'ok' ? 'OK' : k) }}</text>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+import prompt from '@system.prompt'
+import storage from '@system.storage'
+import vibrator from '@system.vibrator'
+import theme from '../../../data/theme.js'
+import auth from '../../../data/auth.js'
+import activationApi from '../../../data/activation-api.js'
+const I18N = require('../../../common/i18n.js')
+
+const PRODUCT_ID = '03'
+
+function buzz() {
+  try { vibrator.vibrate({ mode: 'short' }) } catch (e) {}
+}
+
+function fmtDate(ts) {
+  var d = new Date(Number(ts))
+  var m = String(d.getMonth() + 1)
+  if (m.length < 2) m = '0' + m
+  var day = String(d.getDate())
+  if (day.length < 2) day = '0' + day
+  return d.getFullYear() + '-' + m + '-' + day
+}
+
+export default {
+  data: {
+    theme: {},
+    iconTheme: 'dark',
+    t: I18N.getT('zh').redeem || {},
+    keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'],
+    code: '',
+    codeText: '----------  --------',
+    deviceLast4: '----',
+    message: '',
+    msgColor: '',
+    done: false
+  },
+
+  onInit() {
+    const self = this
+    theme.getTheme(function (tt, key) {
+      self.theme = tt
+      const k = key || 'classic'
+      self.iconTheme = (k === 'light' || k === 'warm') ? 'light' : 'dark'
+      self.msgColor = tt.textSecondary
+    })
+    storage.get({
+      key: 'cd_locale',
+      success: function (v) {
+        let sysLang = ''
+        try {
+          const c = require('@system.configuration')
+          const loc = c.getLocale()
+          if (loc && loc.language) sysLang = String(loc.language)
+        } catch (e) {}
+        self.t = I18N.getT(I18N.langFromPref(v, sysLang)).redeem || {}
+      },
+      fail: function () { self.t = I18N.getT('zh').redeem || {} }
+    })
+    auth.getDeviceId(function (id) {
+      self.deviceLast4 = String(id || '').slice(-4) || '----'
+    })
+  },
+
+  onKey(k) {
+    if (this.done) return
+    buzz()
+    if (k === 'del') {
+      this.code = this.code.slice(0, -1)
+    } else if (k === 'ok') {
+      this.doVerify()
+      return
+    } else if (this.code.length < 18) {
+      this.code = this.code + k
+    }
+    this.codeText = this.format(this.code)
+  },
+
+  format(c) {
+    var out = ''
+    for (var i = 0; i < 18; i++) {
+      if (i === 10) out += ' '
+      out += i < c.length ? c.charAt(i) : '-'
+    }
+    return out
+  },
+
+  doVerify() {
+    const self = this
+    if (self.code.length !== 18) {
+      self.setMsg(self.t.need, false)
+      return
+    }
+    auth.getDeviceId(function (id) {
+      self.deviceLast4 = String(id || '').slice(-4) || '----'
+      auth.redeem(self.code, id, function (r) {
+        if (!r.ok) {
+          var map = { format: self.t.fmt, product: self.t.prod, device: self.t.dev, used: self.t.used, savefail: self.t.save }
+          self.setMsg(map[r.reason] || self.t.fmt, false)
+          return
+        }
+        self.done = true
+        var label = r.permanent ? self.t.perm : (self.t.ok + ' ' + fmtDate(r.expireAt))
+        self.setMsg(label, true)
+        activationApi.checkStatus({ code: self.code, deviceId: String(id || ''), productId: PRODUCT_ID }, function (res) {
+          auth.reconcile(r.state, res, function (next) {
+            var tail = res.reached && res.valid ? self.t.online : (res.reached ? self.t.netfail : self.t.offline)
+            self.setMsg(label + ' · ' + tail, true)
+            prompt.showToast({ message: self.t.toast, duration: 1500 })
+          })
+        })
+      })
+    })
+  },
+
+  setMsg(text, ok) {
+    this.message = text
+    this.msgColor = ok ? (this.theme.accent || '') : (this.theme.textSecondary || '')
+  },
+
+  goBack() {
+    router.back()
+  }
+}
+</script>
+
+<style>
+@import '../../../common/header.css';
+
+.page {
+  flex-direction: column;
+  padding: 26px 12px 8px 12px;
+  width: 100%;
+  height: 100%;
+}
+.show {
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: bold;
+  height: 40px;
+  text-align: center;
+}
+.idline {
+  font-size: 24px;
+  line-height: 28px;
+  text-align: center;
+}
+.msg {
+  font-size: 24px;
+  line-height: 28px;
+  height: 30px;
+  text-align: center;
+}
+.keys {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 2px;
+}
+.key {
+  width: 54px;
+  height: 42px;
+  margin-right: 4px;
+  margin-bottom: 4px;
+  border-radius: 12px;
+  justify-content: center;
+  align-items: center;
+}
+.key-t {
+  font-size: 28px;
+  line-height: 34px;
+  text-align: center;
+}
+</style>

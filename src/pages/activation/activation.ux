@@ -1,7 +1,6 @@
-<!-- Ev倒数日 高级版页（2026-12-28 改版：页面结构与视觉骨架对齐 Ev课程表 activation.ux）
-     入口：设置页「高级版」行。
-     布局：.hdr 胶囊页头 → 状态提示 → 路径卡（主推购买）；倒数日无本地兑换码/扫码激活通道，
-     路径卡如实只保留「购买兑换码」一条，不摆不存在的路径（不造假按钮）。
+<!-- Ev倒数日 高级版页（2026-12-30：真实兑换码激活 + app-auth 联网状态核验）
+     入口：设置页「高级版」行。显示本机设备后四位、当前状态、联网核验结果；
+     路径：输入兑换码（18 位，离线解密校验后落盘再联网对账）/ 购买兑换码。
      字号只走 ev-six 四档：44 / 30 / 28 / 24。 -->
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
@@ -12,7 +11,17 @@
       </div>
     </div>
 
-    <text class="status-hint" style="color: {{ theme.textSecondary }}">{{ t.activation.statusHint }}</text>
+    <text class="status-hint" style="color: {{ statusColor }}">{{ statusText }}</text>
+    <text class="status-hint" style="color: {{ theme.textSecondary }}">{{ detailText }}</text>
+    <text class="status-hint" style="color: {{ theme.textMuted }}">{{ t.redeem.idpre }}：{{ deviceLast4 }}</text>
+    <text class="status-hint" style="color: {{ theme.textMuted }}">{{ checkText }}</text>
+
+    <div class="path-card path-card-primary" onclick="openRedeem" style="background-color: {{ theme.cardLight }}">
+      <div class="path-head">
+        <text class="path-title" style="color: {{ theme.text }}">{{ t.redeem.title }}</text>
+      </div>
+      <text class="path-sub" style="color: {{ theme.accent }}">18</text>
+    </div>
 
     <div class="path-card path-card-primary" onclick="openPurchase" style="background-color: {{ theme.cardLight }}">
       <div class="path-head">
@@ -27,11 +36,22 @@
 import router from '@system.router'
 import storage from '@system.storage'
 import theme from '../../data/theme.js'
+import auth from '../../data/auth.js'
+import activationApi from '../../data/activation-api.js'
 const I18N = require('../../common/i18n.js')
 
 // 产品ID 03 · Ev倒数日 高级版（详见 ev/app-auth/docs/高级版购买链接与产品ID映射.md）
 const PRODUCT_ID = '03'
 const ACTIVATION_GO_URL = 'https://app-auth.gudq.com/go/ev-countdown'
+
+function fmtDate(ts) {
+  var d = new Date(Number(ts))
+  var m = String(d.getMonth() + 1)
+  if (m.length < 2) m = '0' + m
+  var day = String(d.getDate())
+  if (day.length < 2) day = '0' + day
+  return d.getFullYear() + '-' + m + '-' + day
+}
 
 export default {
   data: {
@@ -39,17 +59,27 @@ export default {
     activationGoUrl: ACTIVATION_GO_URL,
     theme: {},
     iconTheme: 'dark',
-    t: I18N.getT('zh')
+    t: I18N.getT('zh'),
+    statusText: '',
+    statusColor: '',
+    detailText: '',
+    deviceLast4: '----',
+    checkText: '',
+    _deviceId: '',
+    _checking: false
   },
 
   onInit() {
     this.loadTheme()
     this.applyLang()
+    this.loadDevice()
   },
 
   onShow() {
     this.loadTheme()
     this.applyLang()
+    this.loadDevice()
+    this.refresh()
   },
 
   loadTheme() {
@@ -73,15 +103,64 @@ export default {
           if (loc && loc.language) sysLang = String(loc.language)
         } catch (e) {}
         self.t = I18N.getT(I18N.langFromPref(v, sysLang))
+        self.refresh()
       },
       fail: function () {
         self.t = I18N.getT('zh')
+        self.refresh()
       }
     })
   },
 
+  loadDevice() {
+    const self = this
+    auth.getDeviceId(function (id) {
+      self._deviceId = String(id || '')
+      self.deviceLast4 = self._deviceId.slice(-4) || '----'
+    })
+  },
+
+  refresh() {
+    const self = this
+    auth.load(function (st) {
+      self.render(st)
+      if (st.activated && st.code && !self._checking) {
+        self._checking = true
+        activationApi.checkStatus({ code: st.code, deviceId: self._deviceId || st.deviceId, productId: PRODUCT_ID }, function (r) {
+          self._checking = false
+          auth.reconcile(st, r, function (next) { self.render(next) })
+        })
+      }
+    })
+  },
+
+  render(st) {
+    const t = this.t.redeem || {}
+    const now = Date.now()
+    if (auth.isValid(st, now)) {
+      this.statusText = st.permanent ? t.perm : t.ok + ' ' + fmtDate(st.expireAt)
+      this.statusColor = this.theme.accent || ''
+      this.detailText = ''
+    } else {
+      this.statusText = this.t.activation.statusHint
+      this.statusColor = this.theme.textSecondary || ''
+      this.detailText = ''
+    }
+    if (st.activated && st.lastCheckAt) {
+      if (st.lastCheckOk) this.checkText = t.online
+      else if (st.lastCheckReason === 'offline' || st.lastCheckReason === 'network' || st.lastCheckReason === 'timeout' || st.lastCheckReason === 'unsupported') this.checkText = t.offline
+      else this.checkText = t.netfail
+    } else {
+      this.checkText = ''
+    }
+  },
+
   goBack() {
     router.back()
+  },
+
+  openRedeem() {
+    router.push({ uri: '/pages/activation/redeem' })
   },
 
   openPurchase() {
@@ -93,67 +172,52 @@ export default {
 <style>
 @import '../../common/header.css';
 
-/* 与 Ev课程表 activation.ux 同一结构尺寸（192px 宽：padding 12，内容宽 168）。 */
 .page {
   flex-direction: column;
   padding: 32px 12px 16px 12px;
   width: 100%;
   height: 100%;
 }
-
 .status-hint {
   font-size: 24px;
-  line-height: 34px;
-  margin-bottom: 10px;
+  line-height: 32px;
+  margin-bottom: 4px;
 }
-
 .path-card {
   width: 100%;
   flex-direction: column;
   padding: 11px 8px;
   border-radius: 14px;
-  margin-bottom: 10px;
+  margin-top: 8px;
+  margin-bottom: 2px;
   box-sizing: border-box;
 }
-
 .path-card-primary {
   border: 1px solid transparent;
 }
-
 .path-head {
   flex-direction: row;
   align-items: center;
   width: 100%;
 }
-
 .path-title {
   flex: 1;
   font-size: 28px;
   font-weight: bold;
   line-height: 38px;
 }
-
 .path-sub {
   font-size: 24px;
   line-height: 34px;
   margin-top: 6px;
 }
-
 @media (shape: pill-shaped) {
-  .page {
-    padding: 26px 12px 18px 12px;
-  }
+  .page { padding: 26px 12px 18px 12px; }
 }
-
 @media (shape: circle) {
-  .page {
-    padding: 44px 36px 44px 36px;
-  }
+  .page { padding: 44px 36px 44px 36px; }
 }
-
 @media (shape: rect) {
-  .page {
-    padding: 8px 8px 10px 8px;
-  }
+  .page { padding: 8px 8px 10px 8px; }
 }
 </style>
