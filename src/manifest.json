@@ -1,8 +1,8 @@
 {
   "package": "com.application.watch.countdown",
   "name": "Ev倒数日",
-  "versionName": "1.1.5",
-  "versionCode": 201,
+  "versionName": "1.1.7",
+  "versionCode": 203,
   "minPlatformVersion": 1050,
   "icon": "/logo.png",
   "deviceTypeList": [
@@ -35,6 +35,9 @@
     },
     {
       "name": "system.fetch"
+    },
+    {
+      "name": "system.clipboard"
     }
   ],
   "config": {
@@ -59,9 +62,6 @@
       "pages/activation": {
         "component": "activation"
       },
-      "pages/activation/purchase": {
-        "component": "purchase"
-      },
       "pages/cd-edit": {
         "component": "cd-edit"
       },
@@ -77,8 +77,20 @@
       "pages/donate": {
         "component": "donate"
       },
-      "pages/activation/redeem": {
-        "component": "redeem"
+      "pages/activation/step-purchase": {
+        "component": "step-purchase"
+      },
+      "pages/activation/path-a-sync": {
+        "component": "path-a-sync"
+      },
+      "pages/activation/path-b-redeem": {
+        "component": "path-b-redeem"
+      },
+      "pages/activation/activation-code": {
+        "component": "activation-code"
+      },
+      "pages/activation/activation-info": {
+        "component": "activation-info"
       }
     }
   }

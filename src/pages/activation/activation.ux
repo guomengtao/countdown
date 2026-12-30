@@ -1,223 +1,337 @@
-<!-- Ev倒数日 高级版页（2026-12-30：真实兑换码激活 + app-auth 联网状态核验）
-     入口：设置页「高级版」行。显示本机设备后四位、当前状态、联网核验结果；
-     路径：输入兑换码（18 位，离线解密校验后落盘再联网对账）/ 购买兑换码。
-     字号只走 ev-six 四档：44 / 30 / 28 / 24。 -->
 <template>
   <div class="page" style="background-color: {{ theme.bg }}">
+    <!-- header: 不放 header-placeholder（它是标题被挤成「高...」的元凶），标题 flex:1 不设 lines 限制 -->
     <div class="hdr">
       <div class="hdr-pill" onclick="goBack" style="background-color: {{ theme.card }}">
-        <image class="hdr-pill-ic" src="/common/icons/chevron-left-{{ iconTheme }}.png"></image>
-        <text class="hdr-pill-t" style="color: {{ theme.text }}">{{ t.activation.title }}</text>
+        <image class="hdr-pill-ic" class="back-btn-icon" src="/common/icons/{{ iconTheme }}/icon_back.png"></image>
+        <text class="hdr-pill-t" style="color: {{ theme.text }}">高级版</text>
       </div>
     </div>
 
-    <text class="status-hint" style="color: {{ statusColor }}">{{ statusText }}</text>
-    <text class="status-hint" style="color: {{ theme.textSecondary }}">{{ detailText }}</text>
-    <text class="status-hint" style="color: {{ theme.textMuted }}">{{ t.redeem.idpre }}：{{ deviceLast4 }}</text>
-    <text class="status-hint" style="color: {{ theme.textMuted }}">{{ checkText }}</text>
-
-    <div class="path-card path-card-primary" onclick="openRedeem" style="background-color: {{ theme.cardLight }}">
-      <div class="path-head">
-        <text class="path-title" style="color: {{ theme.text }}">{{ t.redeem.title }}</text>
-      </div>
-      <text class="path-sub" style="color: {{ theme.accent }}">18</text>
+    <!-- 已激活才配用 44px 裸大字（状态就是这页对他的全部内容）；
+         未激活压成一行小字：这页的重点是让他买，不是告诉他"你是标准版" -->
+    <div class="status" if="{{ isActivated }}">
+      <text class="status-main" style="color: {{ statusColor }}">{{ statusText }}</text>
+      <text class="status-sub" style="color: {{ theme.textSecondary }}">{{ statusSub }}{{ onlineTag }}</text>
     </div>
+    <text class="status-hint" if="{{ !isActivated }}" style="color: {{ theme.textSecondary }}">当前：标准版</text>
 
-    <div class="path-card path-card-primary" onclick="openPurchase" style="background-color: {{ theme.cardLight }}">
-      <div class="path-head">
-        <text class="path-title" style="color: {{ theme.text }}">{{ t.activation.buyTitle }}</text>
+    <!-- 未激活：购买（主）→ 已有码兑换（次）→ 扫码激活（末）。
+         定序依据是用户手上有没有码：绝大多数未激活用户还没买，先给「怎么买」；
+         已买的人走第二张（零蓝牙零App，最稳）；扫码路径依赖 同步器→小米运动健康→手环SPP 会话，
+         经常卡断（pit-20261104-97），沉底并标注前提。
+         文案受 152px 内容宽硬约束：标题 ≤5 字@28px，副标 ≤5 字@24px。 -->
+    <block if="{{ !isActivated }}">
+      <div class="path-card path-card-primary" onclick="openPurchase" style="background-color: {{ theme.cardLight }}">
+        <div class="path-head">
+          <text class="path-title" style="color: {{ theme.text }}">购买兑换码</text>
+        </div>
+        <text class="path-sub" style="color: {{ theme.accent }}">手机扫码付</text>
       </div>
-      <text class="path-sub" style="color: {{ theme.accent }}">{{ t.activation.buySub }}</text>
-    </div>
+
+      <div class="path-card" onclick="openPathB" style="background-color: {{ theme.card }}">
+        <div class="path-head">
+          <text class="path-title" style="color: {{ theme.text }}">兑换码激活</text>
+        </div>
+        <text class="path-sub" style="color: {{ theme.textSecondary }}">已有码</text>
+      </div>
+
+      <div class="link-row" onclick="openPathA" style="background-color: {{ theme.card }}">
+        <text class="link-text" style="color: {{ theme.textSecondary }}">扫码激活</text>
+      </div>
+    </block>
+
+    <!-- 已激活：仅剩一个低频入口，用 margin-top:auto 推到底，中间留白自然分布 -->
+    <block if="{{ isActivated }}">
+      <div class="info-row" onclick="openInfoPage">
+        <text class="info-text" style="color: {{ theme.textSecondary }}">历史与设备信息</text>
+      </div>
+    </block>
   </div>
 </template>
 
 <script>
-import router from '@system.router'
-import storage from '@system.storage'
-import theme from '../../data/theme.js'
-import auth from '../../data/auth.js'
-import activationApi from '../../data/activation-api.js'
-const I18N = require('../../common/i18n.js')
+import router from "@system.router"
+const store = require("../../data/store.js")
+const authStore = require("../../data/auth-store.js")
+const ctx = require("./shared/activation-context.js")
 
-// 产品ID 03 · Ev倒数日 高级版（详见 ev/app-auth/docs/高级版购买链接与产品ID映射.md）
-const PRODUCT_ID = '03'
-const ACTIVATION_GO_URL = 'https://app-auth.gudq.com/go/ev-countdown'
-
-function fmtDate(ts) {
-  var d = new Date(Number(ts))
-  var m = String(d.getMonth() + 1)
-  if (m.length < 2) m = '0' + m
-  var day = String(d.getDate())
-  if (day.length < 2) day = '0' + day
-  return d.getFullYear() + '-' + m + '-' + day
+// 只保留「M月D日到期」：完整日期 "2026-11-01 到期" = 12.3 位置，超一倍
+function formatExpireShort(ts) {
+  if (!ts) return '有效期未知'
+  var d = new Date(ts)
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日到期'
 }
 
 export default {
-  data: {
-    productId: PRODUCT_ID,
-    activationGoUrl: ACTIVATION_GO_URL,
-    theme: {},
-    iconTheme: 'dark',
-    t: I18N.getT('zh'),
-    statusText: '',
-    statusColor: '',
-    detailText: '',
-    deviceLast4: '----',
-    checkText: '',
-    _deviceId: '',
-    _checking: false
+  private: {
+    iconTheme: "dark",
+    theme: {
+      bg: '#1a1a2e',
+      card: '#16213e',
+      cardLight: '#0f3460',
+      accent: '#7ec8e3',
+      text: '#ffffff',
+      textSecondary: '#888899',
+      textMuted: '#555566',
+      border: '#0f3460',
+      borderLight: '#2a2a5a'
+    },
+    isActivated: false,
+    statusText: '高级版',
+    statusSub: '未激活',
+    onlineTag: '',
+    statusColor: '#888899'
   },
 
   onInit() {
-    this.loadTheme()
-    this.applyLang()
-    this.loadDevice()
-  },
-
-  onShow() {
-    this.loadTheme()
-    this.applyLang()
-    this.loadDevice()
-    this.refresh()
-  },
-
-  loadTheme() {
-    const self = this
-    theme.getTheme(function (t, key) {
+    var self = this
+    ctx.getTheme(function(t, themeName) {
       self.theme = t
-      const k = key || 'classic'
-      self.iconTheme = (k === 'light' || k === 'warm') ? 'light' : 'dark'
+      self.updateIconSrc(themeName)
     })
+    self.loadStatus()
   },
 
-  applyLang() {
-    const self = this
-    storage.get({
-      key: 'cd_locale',
-      success: function (v) {
-        let sysLang = ''
-        try {
-          const c = require('@system.configuration')
-          const loc = c.getLocale()
-          if (loc && loc.language) sysLang = String(loc.language)
-        } catch (e) {}
-        self.t = I18N.getT(I18N.langFromPref(v, sysLang))
-        self.refresh()
-      },
-      fail: function () {
-        self.t = I18N.getT('zh')
-        self.refresh()
-      }
+  // 从子页返回时必须重读，保证激活完成后状态即时切换
+  onShow() {
+    var self = this
+    ctx.getTheme(function(t, themeName) {
+      self.theme = t
+      self.updateIconSrc(themeName)
     })
+    self.loadStatus()
   },
 
-  loadDevice() {
-    const self = this
-    auth.getDeviceId(function (id) {
-      self._deviceId = String(id || '')
-      self.deviceLast4 = self._deviceId.slice(-4) || '----'
-    })
+  updateIconSrc(themeName) {
+    this.iconTheme = (themeName === "light" || themeName === "warm") ? "light" : "dark"
   },
 
-  refresh() {
-    const self = this
-    auth.load(function (st) {
-      self.render(st)
-      if (st.activated && st.code && !self._checking) {
-        self._checking = true
-        activationApi.checkStatus({ code: st.code, deviceId: self._deviceId || st.deviceId, productId: PRODUCT_ID }, function (r) {
-          self._checking = false
-          auth.reconcile(st, r, function (next) { self.render(next) })
+  loadStatus() {
+    this.checkOnline()
+    var self = this
+    try {
+      authStore.getFullStatus(function(status) {
+        var activated = !!status.isActivated
+        self.isActivated = activated
+
+        if (status.isPermanent) {
+          self.statusText = '高级版'
+          self.statusSub = '永久有效'
+          self.statusColor = 'green'
+        } else if (activated && status.isExpired) {
+          self.statusText = '高级版'
+          self.statusSub = '已过期'
+          self.statusColor = 'red'
+        } else if (activated && status.isExpiring) {
+          self.statusText = '高级版'
+          self.statusSub = '即将到期'
+          self.statusColor = '#e67e22'
+        } else if (activated) {
+          self.statusText = '高级版'
+          self.statusSub = formatExpireShort(status.expireAt)
+          self.statusColor = 'green'
+        } else {
+          self.statusText = '标准版'
+          self.statusSub = '未激活'
+          self.statusColor = 'gray'
+        }
+      })
+    } catch (e) {
+      self.statusText = '标准版'
+      self.statusSub = '未激活'
+    }
+  },
+
+  /* app-auth 联网激活状态核验：只读展示，不改本地授权（兼容存量离线激活）；弱网静默回退 */
+  checkOnline() {
+    var self = this
+    var api = require('../../data/activation-api.js')
+    var uuid = require('../../utils/device-uuid.js')
+    uuid.getLocalDeviceId(function (deviceId) {
+      authStore.getAuthData(function (st) {
+        api.checkStatus({ code: (st && st.code) || '', deviceId: deviceId, productId: '03' }, function (res) {
+          self.onlineTag = (res && res.reached && res.valid) ? ' · 已联网核验' : ''
         })
-      }
+      })
     })
-  },
-
-  render(st) {
-    const t = this.t.redeem || {}
-    const now = Date.now()
-    if (auth.isValid(st, now)) {
-      this.statusText = st.permanent ? t.perm : t.ok + ' ' + fmtDate(st.expireAt)
-      this.statusColor = this.theme.accent || ''
-      this.detailText = ''
-    } else {
-      this.statusText = this.t.activation.statusHint
-      this.statusColor = this.theme.textSecondary || ''
-      this.detailText = ''
-    }
-    if (st.activated && st.lastCheckAt) {
-      if (st.lastCheckOk) this.checkText = t.online
-      else if (st.lastCheckReason === 'offline' || st.lastCheckReason === 'network' || st.lastCheckReason === 'timeout' || st.lastCheckReason === 'unsupported') this.checkText = t.offline
-      else this.checkText = t.netfail
-    } else {
-      this.checkText = ''
-    }
   },
 
   goBack() {
     router.back()
   },
 
-  openRedeem() {
-    router.push({ uri: '/pages/activation/redeem' })
+  openPurchase() {
+    router.push({ uri: 'pages/activation/step-purchase' })
   },
 
-  openPurchase() {
-    router.push({ uri: '/pages/activation/purchase' })
+  // A 路径：只有一页，页尾是终态提示，不设「下一步」
+  openPathA() {
+    router.push({ uri: 'pages/activation/path-a-sync' })
+  },
+
+  // B 路径：取码 → 输码
+  openPathB() {
+    router.push({ uri: 'pages/activation/path-b-redeem' })
+  },
+
+  openInfoPage() {
+    router.push({ uri: 'pages/activation/activation-info' })
   }
 }
 </script>
 
 <style>
-@import '../../common/header.css';
-
+@import './shared/header.css';
+/* 位置是硬约束（宽度），行高是弹性约束（高度）。
+   行高一路上调到 1.36~1.42 换呼吸感；字号一档没降。
+   内容宽 168px = 6 位置 @28px = 7 位置 @24px。 */
 .page {
   flex-direction: column;
   padding: 32px 12px 16px 12px;
   width: 100%;
   height: 100%;
 }
+
+
+
+
+/* 不设 lines / text-overflow，标题靠 flex 吃满剩余宽度 */
+
+
+
+/* 未激活态的单行状态：24px 一行，替代原来 44+34 的两行大字，
+   给三张卡让出 ~60px 预算（否则第三张卡副标被屏幕截断） */
 .status-hint {
   font-size: 24px;
-  line-height: 32px;
-  margin-bottom: 4px;
+  line-height: 34px;
+  margin-bottom: 10px;
 }
+
+/* 状态区：无卡片底色，靠留白和层级区分，不与下方卡片抢视觉重量 */
+.status {
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+/* 44px × 3 字 = 132/168px。行高 60 = 1.36 倍，字不再贴顶贴底 */
+.status-main {
+  font-size: 44px;
+  font-weight: bold;
+  line-height: 60px;
+}
+
+.status-sub {
+  font-size: 24px;
+  line-height: 34px;
+  margin-top: 4px;
+}
+
+/* 最末的扫码路径降为文字行：它依赖 同步器→小米运动健康→手环SPP 会话，
+   常卡断（pit-20261104-97），不值得占一张 100px 卡的高度；
+   前提说明放在 path-a-sync 页里讲，不在首页占位 */
+.link-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 6px;
+  border-radius: 14px;
+  margin-bottom: 8px;
+}
+
+.link-text {
+  flex: 1;
+  font-size: 24px;
+  line-height: 34px;
+  text-align: center;
+}
+
+/* 主推路径卡：亮底由模板内联 cardLight 表达，此变体保留语义位，
+   将来如需描边/徽标在此扩展（pit-20261104-97 的定序依据） */
+.path-card-primary {
+  border: 1px solid transparent;
+}
+
+/* 全页无导航箭头：官方链接本身就是「点击即进」，加 › 只是装饰又白占 0.5 位置 */
+
+/* 路径卡：上下 11px 内边距 + 38px 标题行 + 34px 副标行 = 100px，卡内不挤 */
 .path-card {
   width: 100%;
   flex-direction: column;
   padding: 11px 8px;
   border-radius: 14px;
-  margin-top: 8px;
-  margin-bottom: 2px;
-  box-sizing: border-box;
+  margin-bottom: 10px;
 }
-.path-card-primary {
-  border: 1px solid transparent;
-}
+
 .path-head {
   flex-direction: row;
   align-items: center;
   width: 100%;
 }
+
+.path-key {
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 38px;
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
 .path-title {
   flex: 1;
   font-size: 28px;
   font-weight: bold;
   line-height: 38px;
 }
+
 .path-sub {
   font-size: 24px;
   line-height: 34px;
   margin-top: 6px;
 }
+
+/* 已激活态：单入口推到底，空白自然落在中间，不硬填 */
+.info-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  margin-top: auto;
+}
+
+.info-text {
+  font-size: 24px;
+  line-height: 34px;
+}
+
 @media (shape: pill-shaped) {
-  .page { padding: 26px 12px 18px 12px; }
+  .page {
+    padding: 26px 12px 18px 12px;
+  }
+
+  .header-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .status-main {
+    line-height: 58px;
+  }
 }
+
 @media (shape: circle) {
-  .page { padding: 44px 36px 44px 36px; }
+  .page {
+    padding: 44px 36px 44px 36px;
+  }
 }
+
 @media (shape: rect) {
-  .page { padding: 8px 8px 10px 8px; }
+  .page {
+    padding: 8px 8px 10px 8px;
+  }
 }
 </style>
