@@ -91,6 +91,33 @@
       },
       "pages/activation/activation-info": {
         "component": "activation-info"
+      },
+      "pages/feedback": {
+        "component": "feedback"
+      },
+      "pages/reset-data": {
+        "component": "reset-data"
+      },
+      "pages/schedule-panel": {
+        "component": "schedule-panel"
+      },
+      "pages/watch-face-list": {
+        "component": "watch-face-list"
+      },
+      "pages/tools": {
+        "component": "tools"
+      },
+      "pages/homepage-settings": {
+        "component": "homepage-settings"
+      },
+      "pages/chinese-input": {
+        "component": "chinese-input"
+      },
+      "pages/welcome": {
+        "component": "welcome"
+      },
+      "pages/settings/phone-remote": {
+        "component": "phone-remote"
       }
     }
   }
