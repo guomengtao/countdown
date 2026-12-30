@@ -39,6 +39,7 @@
 import router from '@system.router'
 import storage from '@system.storage'
 import theme from '../../data/theme.js'
+import auth from '../../data/auth.js'
 const I18N = require('../../common/i18n.js')
 
 const LIST_KEY = 'cd_backups'
@@ -68,18 +69,33 @@ export default {
     theme: {},
     t: I18N.getT('zh'),
     list: [],
-    msg: ''
+    msg: '',
+    _unlocked: false
   },
 
   onInit() {
-    this.loadTheme()
-    this.applyLang('auto')
-    this.refresh()
+    this.guardPremium()
   },
 
   onShow() {
+    if (!this._unlocked) return
     this.loadTheme()
     this.refresh()
+  },
+
+  /* 高级版门控：数据备份仅对已激活用户开放（2026-12-30 用户裁定） */
+  guardPremium() {
+    const self = this
+    auth.load(function (st) {
+      if (!auth.isValid(st, Date.now())) {
+        router.replace({ uri: '/pages/activation' })
+        return
+      }
+      self._unlocked = true
+      self.loadTheme()
+      self.applyLang('auto')
+      self.refresh()
+    })
   },
 
   loadTheme() {

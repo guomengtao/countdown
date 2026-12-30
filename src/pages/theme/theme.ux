@@ -38,6 +38,7 @@
 import router from '@system.router'
 import storage from '@system.storage'
 import theme from '../../data/theme.js'
+import auth from '../../data/auth.js'
 const I18N = require('../../common/i18n.js')
 
 export default {
@@ -46,23 +47,36 @@ export default {
     cur: 'classic',
     theme: {},
     // 自建词表：模板只取字面量属性
-    t: I18N.getT('zh')
+    t: I18N.getT('zh'),
+    _unlocked: false
   },
 
   onInit() {
+    this.guardPremium()
+  },
+
+  /* 高级版门控：主题切换仅对已激活用户开放（2026-12-30 用户裁定） */
+  guardPremium() {
     const self = this
-    theme.getTheme(function (t, name) {
-      self.theme = t
-      self.cur = name
-    })
-    // 与其它页共用 cd_locale；先按默认中文渲染一版，回调到了再整体换名
-    this.applyLang('auto')
-    storage.get({
-      key: 'cd_locale',
-      success: function (v) {
-        self.applyLang(v || 'auto')
-      },
-      fail: function () {}
+    auth.load(function (st) {
+      if (!auth.isValid(st, Date.now())) {
+        router.replace({ uri: '/pages/activation' })
+        return
+      }
+      self._unlocked = true
+      theme.getTheme(function (t, name) {
+        self.theme = t
+        self.cur = name
+      })
+      // 与其它页共用 cd_locale；先按默认中文渲染一版，回调到了再整体换名
+      self.applyLang('auto')
+      storage.get({
+        key: 'cd_locale',
+        success: function (v) {
+          self.applyLang(v || 'auto')
+        },
+        fail: function () {}
+      })
     })
   },
 
