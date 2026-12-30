@@ -565,9 +565,9 @@ function forPref(pref) {
 // 自建 input-method 组件的语言键：cn / en / jp（组件内既有三态）
 // 注意映射不是恒等——界面 'zh' 对应键盘 'cn'、界面 'ja' 对应键盘 'jp'。
 function imeLangOf(pref) {
-  const l = resolveLang(pref)
-  if (l === 'ja') return 'jp'
-  if (l === 'en') return 'en'
+  const l = String(resolveLang(pref) || '')
+  if (l.indexOf('ja') === 0) return 'jp'
+  if (l.indexOf('en') === 0) return 'en'
   return 'cn'
 }
 
@@ -580,30 +580,58 @@ module.exports = {
   imeLangOf: imeLangOf
 }
 
-/* ---- __settings_compat__ 设置页对齐 Ev课程表（2026-12-30）：补 st 词表 + LOCALES/readPref/writePref ---- */
+/* ---- __settings_compat__ 设置页对齐 Ev课程表（2026-12-30）：补 st 词表 + LOCALES/readPref/writePref
+   2026-12-30 二修：本产品原生词典只分 zh / en / ja 三支（zh-TW 原被归一成 zh），
+   设置页/备份页需要四语（简体 / 繁體 / English / 日本語）精确切换，故在此做四语 locale 归一。 ---- */
 var __ST = require("../data/settings-st.js")
+
+/* 任意语言标签 → 四语规范 locale（zh-CN / zh-TW / en / ja-JP）；识别不了返回 '' */
+function __normFull(tag) {
+  var s = String(tag || '').toLowerCase()
+  if (s === 'zh-tw' || s === 'zh_tw' || s === 'zh-hk' || s === 'zh-hant' || s.indexOf('zh-hant') === 0 || s.indexOf('zh-tw') === 0 || s.indexOf('zh-hk') === 0) return 'zh-TW'
+  if (s.indexOf('zh') === 0) return 'zh-CN'
+  if (s.indexOf('ja') === 0) return 'ja-JP'
+  if (s.indexOf('en') === 0) return 'en'
+  return ''
+}
+
 var __getTBase = getT
 getT = function (lang) {
-  var d = __getTBase(lang)
-  if (d && !d.st) d.st = __ST.getSt(lang)
-  return d
+  var d = __getTBase(lang)   // 主语言段已由 __getTBase 内部截取，四语标签都能落到 zh/en/ja 原生词典
+  if (!d) return d
+  /* st 必须按完整 locale 精确取，且不能写回共享的 DICT 对象：
+     否则先取 zh-CN 后再取 zh-TW 会命中上一次注入的简体 st（DICT.zh 被永久污染）。 */
+  var out = {}
+  for (var k in d) out[k] = d[k]
+  out.st = __ST.getSt(__normFull(lang) || 'zh-CN')
+  return out
 }
 module.exports.getT = getT
-module.exports.LOCALES = module.exports.LOCALES || ["auto", "zh-CN", "zh-TW", "en", "ja-JP"]
-if (!module.exports.readPref) {
-  module.exports.readPref = function (cb) {
-    try {
-      require("@system.storage").get({
-        key: "cd_locale",
-        success: function (v) { if (typeof cb === "function") cb(v || "auto") },
-        fail: function () { if (typeof cb === "function") cb("auto") }
-      })
-    } catch (e) { if (typeof cb === "function") cb("auto") }
+
+/* 对外 resolveLang 返回四语完整 locale：设置页拿它直接查 st；其余页面经 getT 仍回落 zh/en/ja 原生词典 */
+var __resolveBase = resolveLang
+resolveLang = function (pref) {
+  var p = String(pref || '')
+  if (p !== '' && p !== 'auto') {
+    var n = __normFull(p)
+    if (n) return n
   }
+  return __normFull(__resolveBase(pref)) || 'zh-CN'
+}
+module.exports.resolveLang = resolveLang
+
+module.exports.LOCALES = ["auto", "zh-CN", "zh-TW", "en", "ja-JP"]
+module.exports.readPref = function (cb) {
+  try {
+    require("@system.storage").get({
+      key: "cd_locale",
+      success: function (v) { if (typeof cb === "function") cb(v || "auto") },
+      fail: function () { if (typeof cb === "function") cb("auto") }
+    })
+  } catch (e) { if (typeof cb === "function") cb("auto") }
 }
 module.exports.writePref = function (code, cb) {
   try {
-    if (typeof setPref === "function") setPref(code)
     require("@system.storage").set({
       key: "cd_locale",
       value: code,
