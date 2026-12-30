@@ -30,6 +30,17 @@ function main() {
 
   fs.writeFileSync(MANIFEST, JSON.stringify(m, null, 2) + '\n', 'utf8')
 
+  // 派生：src/data/version.js 是页面显示版本号的唯一来源（settings / backup-restore / activation-info 等都读它）。
+  // 2026-12-30：此前只改 manifest 不改这里，导致应用内仍显示旧版本（1.1.8 vs 包内 1.1.9）。
+  const vjs = path.join(__dirname, '../src/data/version.js')
+  if (fs.existsSync(vjs)) {
+    const vsrc = fs.readFileSync(vjs, 'utf8')
+    const vnew = vsrc
+      .replace(/versionName:\s*"[^"]*"/, 'versionName: "' + nextName + '"')
+      .replace(/versionCode:\s*\d+/, 'versionCode: ' + nextCode)
+    if (vnew !== vsrc) fs.writeFileSync(vjs, vnew, 'utf8')
+  }
+
   console.log('[bump] ' + parts.join('.') + ' → ' + nextName + ' (code ' + nextCode + ')')
   console.log('[bump] 打包后请核对：rpk 文件名版本 == manifest 内版本')
 }
