@@ -596,15 +596,22 @@ function __normFull(tag) {
 }
 
 var __getTBase = getT
+var __TW = null   // zh-TW 独立包装对象：与 DICT.zh 共用原生词条，但 st 不写回 DICT.zh，避免简体/繁體互相污染
 getT = function (lang) {
   var d = __getTBase(lang)   // 主语言段已由 __getTBase 内部截取，四语标签都能落到 zh/en/ja 原生词典
   if (!d) return d
-  /* st 必须按完整 locale 精确取，且不能写回共享的 DICT 对象：
-     否则先取 zh-CN 后再取 zh-TW 会命中上一次注入的简体 st（DICT.zh 被永久污染）。 */
-  var out = {}
-  for (var k in d) out[k] = d[k]
-  out.st = __ST.getSt(__normFull(lang) || 'zh-CN')
-  return out
+  var loc = __normFull(lang) || 'zh-CN'
+  if (loc === 'zh-TW') {
+    if (!__TW) {
+      __TW = {}
+      for (var k in d) __TW[k] = d[k]
+      __TW.st = __ST.getSt('zh-TW')
+    }
+    return __TW
+  }
+  /* zh-CN / en / ja-JP 各自主语言只对应一种完整 locale，可安全挂在原词典对象上（保持旧 test 的引用相等） */
+  if (!d.st) d.st = __ST.getSt(loc)
+  return d
 }
 module.exports.getT = getT
 
